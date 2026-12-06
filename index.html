@@ -43,6 +43,44 @@
       scrollbar-width: none;
     }
 
+    /* Directe groen/rood feedback op invulvelden en keuzelijsten */
+    .field-correct {
+      border-color: #10b981 !important;
+      background-color: #ecfdf5 !important;
+      color: #065f46 !important;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25) !important;
+    }
+
+    .field-incorrect {
+      border-color: #f43f5e !important;
+      background-color: #fff1f2 !important;
+      color: #9f1239 !important;
+      box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.25) !important;
+    }
+
+    /* Confetti animatie bij het kraken van de kluis */
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-10vh) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: 0;
+      width: 10px;
+      height: 16px;
+      z-index: 60;
+      pointer-events: none;
+      border-radius: 2px;
+      animation: confettiFall linear forwards;
+    }
+
     /* Afdrukstijl voor het einddiploma */
     @media print {
       body {
@@ -53,6 +91,8 @@
       #overview-view,
       #mission-view,
       #teacher-modal,
+      #reset-modal,
+      .confetti-piece,
       .no-print {
         display: none !important;
       }
@@ -88,13 +128,13 @@
               </span>
             </div>
             <p id="header-sub-status" class="text-xs text-slate-400">
-              Kraak de 13 kluissloten van Dhaeyeros
+              Kraak de 13-cijferige code van de kluis
             </p>
           </div>
         </button>
 
-        <!-- Rechterzijde: Voortgang & Leerkrachtmodus -->
-        <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Rechterzijde: Voortgang, Opnieuw starten & Leerkrachtmodus -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
           <div class="px-3 py-1.5 rounded-xl bg-[#0b1120] border border-slate-800 text-xs font-semibold text-slate-300 flex items-center gap-2">
             <span class="text-amber-400">🔐</span>
             <span><strong id="solved-count" class="text-amber-300 font-extrabold">0</strong> / 13</span>
@@ -110,6 +150,15 @@
           </button>
 
           <button
+            type="button"
+            onclick="openResetModal()"
+            class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800/90 hover:bg-rose-950/80 text-slate-200 hover:text-rose-200 border border-slate-700 hover:border-rose-500/50 transition cursor-pointer"
+            title="Wis alle voortgang en start opnieuw"
+          >
+            ↻ Opnieuw starten
+          </button>
+
+          <button
             id="btn-teacher-toggle"
             type="button"
             onclick="toggleTeacherModal()"
@@ -120,7 +169,7 @@
         </div>
       </div>
 
-      <!-- 13 Missieknoppen (M1 t/m M13) met slotjes/vinkjes -->
+      <!-- 13 Missieknoppen (M1 t/m M13) met slotjes, actief vraagteken en groene vinkjes -->
       <div class="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
         <div id="mission-switcher" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
           <!-- Dynamisch ingevuld -->
@@ -149,7 +198,7 @@
             onclick="teacherAutofillCurrentMission()"
             class="hidden px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold transition cursor-pointer"
           >
-            Vul antwoorden van deze missie in
+            Vul juiste antwoorden in
           </button>
           <button
             type="button"
@@ -178,9 +227,9 @@
     <!-- ===================================================================== -->
     <section id="overview-view" class="space-y-8">
       <div class="max-w-xl mx-auto rounded-3xl bg-[#0f172a] border border-slate-800 shadow-2xl px-6 py-9 sm:px-10 sm:py-11 text-center text-white">
-        <!-- Goud/amber kluis-icoon -->
+        <!-- Goud/amber doelwit- & kluisbadge -->
         <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-400 to-amber-500 text-slate-950 flex items-center justify-center shadow-lg shadow-amber-500/25">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="3" width="18" height="18" rx="4"></rect>
             <circle cx="12" cy="12" r="3.5"></circle>
             <line x1="12" y1="6" x2="12" y2="8.5"></line>
@@ -200,16 +249,16 @@
           Kraak de Kluis van Dhaeyeros!
         </h1>
 
-        <!-- Exacte korte inleidende tekst -->
+        <!-- Exacte inleidende tekst -->
         <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-md mx-auto mb-7">
-          In de geheime kluis van Dhaeyeros wachten 13 wiskundige missies. Los in elke missie eerst alle oefeningen volledig juist op. Pas daarna kun je het geheime codecijfer berekenen.
+          Oei! De geheime kluis van het wiskundelokaal is op slot gevallen met een <strong class="text-amber-300">13-cijferige code</strong>. Doorloop de 13 wiskundige missies over alle leerstof van trimester 1. Na elke missie ontdek je één codecijfer om de volgende deur te ontgrendelen!
         </p>
 
         <!-- Invoervelden voor naam en klas -->
         <div class="text-left rounded-2xl bg-[#0b1120] border border-slate-800 p-4 sm:p-5 space-y-4 mb-7">
           <div>
             <label for="student-name-input" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
-              Jouw naam (voor op het eindcertificaat)
+              JOUW NAAM (VOOR OP HET EINDCERTIFICAAT)
             </label>
             <input
               id="student-name-input"
@@ -222,7 +271,7 @@
 
           <div>
             <label for="student-class-input" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
-              Klas (optioneel)
+              KLAS (OPTIONEEL)
             </label>
             <input
               id="student-class-input"
@@ -241,7 +290,7 @@
             onclick="openMission(getFirstUnsolvedMissionId())"
             class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/20 transition cursor-pointer"
           >
-            <span>Start Missie <span id="start-btn-mission-num">1</span> -&gt;</span>
+            <span>Start Missie <span id="start-btn-mission-num">1</span> →</span>
           </button>
 
           <button
@@ -315,13 +364,23 @@
             <span class="text-xs font-bold uppercase tracking-wider text-slate-400">
               Oefeningen — Los alles juist op om het codecijfer te ontgrendelen
             </span>
-            <button
-              type="button"
-              onclick="toggleHintBox()"
-              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition cursor-pointer"
-            >
-              💡 Denkhulp
-            </button>
+            <div class="flex items-center gap-2">
+              <button
+                id="btn-card-teacher-fill"
+                type="button"
+                onclick="teacherAutofillCurrentMission()"
+                class="hidden px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer"
+              >
+                ⚡ Vul juiste antwoorden in
+              </button>
+              <button
+                type="button"
+                onclick="toggleHintBox()"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition cursor-pointer"
+              >
+                💡 Denkhulp
+              </button>
+            </div>
           </div>
 
           <!-- Denkhulp / Hint -->
@@ -437,7 +496,7 @@
               Volledige 13-cijferige kluiscode (M1 t/m M13)
             </div>
             <div id="diploma-master-code" class="p-4 rounded-2xl bg-[#0f172a] text-amber-300 font-mono-math text-lg sm:text-2xl font-black tracking-widest border border-slate-800 shadow-inner">
-              4 - 7 - 5 - 8 - 6 - 9 - 3 - 2 - 3 - 8 - 6 - 0 - 5
+              6 - 8 - 8 - 3 - 6 - 5 - 3 - 7 - 9 - 4 - 2 - 1 - 0
             </div>
           </div>
 
@@ -452,7 +511,7 @@
               onclick="window.print()"
               class="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-sm shadow-md transition cursor-pointer"
             >
-              🖨️ Diploma afdrukken / PDF opslaan
+              🖨️ Diploma afdrukken / opslaan als PDF
             </button>
             <button
               type="button"
@@ -463,16 +522,52 @@
             </button>
             <button
               type="button"
-              onclick="resetAllProgress()"
+              onclick="openResetModal()"
               class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-300 transition cursor-pointer"
             >
-              Opnieuw spelen
+              ↻ Opnieuw starten
             </button>
           </div>
         </div>
       </div>
     </section>
   </main>
+
+  <!-- ======================================================================= -->
+  <!-- BEVESTIGINGSDIALOOG VOOR OPNIEUW STARTEN                                 -->
+  <!-- ======================================================================= -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-sm w-full p-6 animate-feedback">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-black text-sm">↻</span>
+          <h3 class="text-lg font-extrabold text-slate-900">Opnieuw starten?</h3>
+        </div>
+        <button type="button" onclick="closeResetModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none cursor-pointer">✕</button>
+      </div>
+
+      <p class="text-sm text-slate-600 mb-5 leading-relaxed">
+        Weet je zeker dat je opnieuw wilt starten? Alle ingevulde antwoorden en gekraakte kluissloten worden gewist zodat je de escape room opnieuw kunt maken.
+      </p>
+
+      <div class="flex items-center justify-end gap-2.5">
+        <button
+          type="button"
+          onclick="closeResetModal()"
+          class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer"
+        >
+          Annuleren
+        </button>
+        <button
+          type="button"
+          onclick="confirmResetProgress()"
+          class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs shadow-sm transition cursor-pointer"
+        >
+          Ja, wis en start opnieuw
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- ======================================================================= -->
   <!-- LEERKRACHTMODUS MODAL (PIN: 314)                                        -->
@@ -518,7 +613,7 @@
           onclick="teacherAutofillCurrentMission(); toggleTeacherModal();"
           class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition cursor-pointer"
         >
-          ⚡ Vul antwoorden van deze missie in
+          ⚡ Vul juiste antwoorden in
         </button>
         <button
           type="button"
@@ -535,7 +630,7 @@
 
   <script>
     // =========================================================================
-    // CONFIGURATIE & HULPFUNCTIES VOOR VALIDATIE
+    // CONFIGURATIE & HULPFUNCTIES VOOR VALIDATIE EN VELDKLEURING
     // =========================================================================
     const TEACHER_PIN = '314';
 
@@ -546,7 +641,19 @@
 
     function setVal(id, value) {
       const el = document.getElementById(id);
-      if (el) el.value = value;
+      if (el) {
+        el.value = value;
+        el.classList.remove('field-correct', 'field-incorrect');
+      }
+    }
+
+    // Past meteen groene of rode opmaak toe op een invoerveld of select-menu
+    function markField(id, isCorrect) {
+      const el = document.getElementById(id);
+      if (!el) return Boolean(isCorrect);
+      el.classList.remove('field-correct', 'field-incorrect');
+      el.classList.add(isCorrect ? 'field-correct' : 'field-incorrect');
+      return Boolean(isCorrect);
     }
 
     // Normaliseert tekst: trimt, vervangt meerdere spaties en zet om naar kleine letters
@@ -573,8 +680,16 @@
         .replace(',', '.');
     }
 
-    // Controleert een verzameling van gehele getallen (bijv. "{-3, -2, -1}" of "-3, -2, -1")
-    // Volgorde-onafhankelijk of exact, met of zonder accolades
+    // Normaliseert coördinaten zoals "(0, 0)" of "0,0" -> "(0,0)"
+    function normalizeCoord(raw) {
+      let s = String(raw ?? '').trim().replace(/\s+/g, '');
+      if (!s) return '';
+      if (!s.startsWith('(')) s = '(' + s;
+      if (!s.endsWith(')')) s = s + ')';
+      return s;
+    }
+
+    // Controleert een verzameling of lijst van gehele getallen (met of zonder accolades { })
     function checkIntSet(raw, expectedNums, orderIndependent = true) {
       const cleaned = String(raw ?? '')
         .trim()
@@ -603,55 +718,36 @@
     // =========================================================================
     const MISSIONS = [
       // -----------------------------------------------------------------------
-      // MISSIE 1: M1.1 Tiendelig positiestelsel & ordenen
-      // 1a: 482 915,376 -> tienduizendtallen (8), waarde 9 (900), honderdsten (7), waarde 3 (0,3)
-      // 1b: grootste oneven natuurlijk getal uit 2, 5, 8, 0 -> 8205
-      // 1c: 34,58 < 34,6 ; -9 > -14 ; 17 < x <= 21 -> {18, 19, 20, 21}
-      // Codecijfer = 4: verschil tussen grootste getal in verzameling 1c (21) en de som van cijfer tienduizendtallen (8) en (9):
-      // Nog directer met 2 exacte antwoorden: het verschil tussen het grootste getal uit 1c (21) en de som van 8 en 9? Nee, we gebruiken 2 directe antwoorden uit de missie:
-      // Het verschil tussen het grootste getal uit 1c (21) en... wacht: 21 - 8 = 13 (2 cijfers).
-      // Wat dacht je van: "Bereken het verschil tussen het cijfer van de tienduizendtallen (8) in 1a en het quotiënt van de waarde van 9 (900) en...":
-      // Kijk: 1a heeft 8 en 7 -> 8 - 7 = 1, of 18 (kleinste in 1c) - 14 = 4, of:
-      // "Bereken het quotiënt van de waarde van het cijfer 9 in 1a (900) en 100, verminderd met 5" -> nee, 2 antwoorden!
-      // Met 2 antwoorden uit M1: grootste getal in 1c is 21, kleinste getal in 1c is 18 -> 21 - 18 = 3, of cijfer tienduizendtallen (8) + cijfer honderdsten (7) = 15, of:
-      // "Bereken het verschil tussen het grootste getal in de verzameling van 1c (21) en de som van het cijfer van de tienduizendtallen (8) en het cijfer van de honderdsten (7) uit 1a." -> 21 - (8 + 7) = 6; of met 9:
-      // Laten we de exacte gevraagde berekening met cijfer 4 nemen:
-      // "Bereken het verschil tussen het grootste getal in de verzameling van 1c (21) en de som van het cijfer van de tienduizendtallen (8) en 9 (het gemarkeerde cijfer in 1a)." -> 21 - (8 + 9) = 4!
+      // MISSIE 1: Ons talstelsel + ordenen (M1.1)
+      // 1a: 10 verschillende cijfers ; oneindig / oneindig veel natuurlijke getallen
+      // 1b: In 162 843,579 -> waarde 6 = 60000 ; waarde 5 = 0,5
+      // 1c: 68 < x <= 72 -> 69, 70, 71, 72 (geen placeholder!)
+      // Codecijfer M1 = 6: quotiënt van de waarde van cijfer 6 uit 1b (60000) en 10 000 = 6
       // -----------------------------------------------------------------------
       {
         id: 1,
         module: 'M1.1',
-        title: 'Tiendelig Positiestelsel & Ordenen',
-        subtitle: 'Positiewaarden, cijfers en natuurlijke getallen ordenen',
-        codeDigit: '4',
-        codeInstruction: 'Bereken het verschil tussen het grootste getal in de verzameling van 1c en de som van het cijfer van de tienduizendtallen (1a) en het onderzochte cijfer 9 (1a).',
-        hint: 'In 482 915,376 staat 8 op de plaats van de tienduizendtallen (80 000) en 7 op de tweede plaats na de komma (honderdsten). Voor 17 < x ≤ 21 hoort 17 er niet bij, maar 21 wel.',
+        title: 'Ons Talstelsel & Ordenen',
+        subtitle: 'Cijfers, getallen, positiewaarden en natuurlijke getallen ordenen',
+        codeDigit: '6',
+        codeInstruction: 'Bereken het quotiënt van de waarde van cijfer 6 uit 1b en 10 000.',
+        hint: 'In ons tiendelig talstelsel gebruiken we de cijfers 0 t/m 9 (10 cijfers), maar daarmee kun je oneindig veel getallen vormen. In 162 843,579 staat 6 op de plaats van de tienduizendtallen (60 000) en 5 op de plaats van de tienden (0,5).',
         renderBody: () => `
           <div class="space-y-4">
             <!-- 1a -->
             <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
               <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
                 <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">1a</span>
-                <span>Beschouw het getal</span>
-                <span class="px-2.5 py-0.5 rounded-lg bg-white border border-slate-300 text-slate-900 font-mono-math font-bold">482 915,376</span>
-                <span>. Vul aan:</span>
+                <span>Cijfers en natuurlijke getallen in ons talstelsel:</span>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-slate-200">
-                  <label for="m1-1a-tt" class="text-sm font-medium text-slate-700">Cijfer van de tienduizendtallen:</label>
-                  <input id="m1-1a-tt" type="text" class="w-28 px-3 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <label for="m1-1a-cijfers" class="text-sm font-medium text-slate-700">Hoeveel verschillende cijfers zijn er in ons talstelsel?</label>
+                  <input id="m1-1a-cijfers" type="text" class="w-28 px-3 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                 </div>
                 <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-slate-200">
-                  <label for="m1-1a-w9" class="text-sm font-medium text-slate-700">Waarde van het cijfer 9:</label>
-                  <input id="m1-1a-w9" type="text" class="w-28 px-3 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                </div>
-                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-slate-200">
-                  <label for="m1-1a-h" class="text-sm font-medium text-slate-700">Cijfer van de honderdsten:</label>
-                  <input id="m1-1a-h" type="text" class="w-28 px-3 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                </div>
-                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-slate-200">
-                  <label for="m1-1a-w3" class="text-sm font-medium text-slate-700">Waarde van het cijfer 3:</label>
-                  <input id="m1-1a-w3" type="text" class="w-28 px-3 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <label for="m1-1a-getallen" class="text-sm font-medium text-slate-700">Hoeveel verschillende natuurlijke getallen zijn er?</label>
+                  <input id="m1-1a-getallen" type="text" class="w-36 px-3 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                 </div>
               </div>
             </div>
@@ -660,277 +756,200 @@
             <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
               <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
                 <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">1b</span>
-                <span>Vorm het grootste oneven natuurlijk getal van 4 verschillende cijfers gekozen uit</span>
-                <span class="font-mono-math font-bold text-slate-900 bg-white px-2 py-0.5 rounded border border-slate-200">2, 5, 8 en 0</span>
-                <span>:</span>
+                <span>Beschouw het getal</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-white border border-slate-300 text-slate-900 font-mono-math font-bold">162 843,579</span>
+                <span>. Wat is de waarde van elk gevraagd cijfer?</span>
               </div>
-              <div class="p-3 rounded-xl bg-white border border-slate-200">
-                <input id="m1-1b-getal" type="text" placeholder="Getal..." class="w-full sm:w-56 px-3.5 py-2 rounded-lg border border-slate-30 font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-slate-200">
+                  <label for="m1-1b-w6" class="text-sm font-medium text-slate-700">Welke waarde heeft het cijfer <strong>6</strong>?</label>
+                  <input id="m1-1b-w6" type="text" class="w-32 px-3 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+                </div>
+                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-slate-200">
+                  <label for="m1-1b-w5" class="text-sm font-medium text-slate-700">Welke waarde heeft het cijfer <strong>5</strong>?</label>
+                  <input id="m1-1b-w5" type="text" class="w-32 px-3 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+                </div>
               </div>
             </div>
 
-            <!-- 1c -->
+            <!-- 1c (zonder placeholder!) -->
             <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
               <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
                 <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">1c</span>
-                <span>Vul aan met &lt;, &gt; of = en noteer alle natuurlijke getallen voor</span>
-                <span class="font-mono-math font-bold text-slate-900 bg-white px-2 py-0.5 rounded border border-slate-200">17 &lt; x ≤ 21</span>
+                <span>Noteer alle natuurlijke getallen die voldoen aan</span>
+                <span class="font-mono-math font-bold text-slate-900 bg-white px-2.5 py-0.5 rounded border border-slate-200">68 &lt; x ≤ 72</span>
+                <span>(gescheiden door een komma):</span>
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-slate-200 inline-flex items-center gap-2 font-mono-math text-sm font-bold">
+                <span>x ∈ {</span>
+                <input id="m1-1c-set" type="text" aria-label="Natuurlijke getallen tussen 68 en 72" class="w-48 px-3 py-1.5 rounded-lg border border-slate-300 font-sans text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+                <span>}</span>
+              </div>
+            </div>
+          </div>
+        `,
+        checkAnswers: () => {
+          const ok1 = markField('m1-1a-cijfers', normalizeNum(val('m1-1a-cijfers')) === '10');
+          const txtGetallen = normalizeText(val('m1-1a-getallen'));
+          const ok2 = markField('m1-1a-getallen', txtGetallen === 'oneindig' || txtGetallen === 'oneindig veel');
+          const ok3 = markField('m1-1b-w6', normalizeNum(val('m1-1b-w6')) === '60000');
+          const ok4 = markField('m1-1b-w5', normalizeNum(val('m1-1b-w5')) === '0.5');
+          const ok5 = markField('m1-1c-set', checkIntSet(val('m1-1c-set'), [69, 70, 71, 72], true));
+          return ok1 && ok2 && ok3 && ok4 && ok5;
+        },
+        fillTeacher: () => {
+          setVal('m1-1a-cijfers', '10');
+          setVal('m1-1a-getallen', 'oneindig veel');
+          setVal('m1-1b-w6', '60000');
+          setVal('m1-1b-w5', '0,5');
+          setVal('m1-1c-set', '69, 70, 71, 72');
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // MISSIE 2: Soorten getallen (M1.2)
+      // 2a: "Elk geheel getal is ook een natuurlijk getal." -> Niet waar
+      //     "Elk natuurlijk getal is ook een rationaal getal." -> Waar
+      // 2b: x ∈ Z⁻ en x >= -3 -> -3, -2, -1, 0 (accepteer ook met accolades { } of spaties)
+      // 2c: -15/3 = -5 ; 6/2 = 3
+      // Codecijfer M2 = 8: verschil tussen grootste (3) en kleinste (-5) uitkomst uit 2c -> 3 - (-5) = 8
+      // -----------------------------------------------------------------------
+      {
+        id: 2,
+        module: 'M1.2',
+        title: 'Soorten Getallen (ℕ, ℤ en ℚ)',
+        subtitle: 'Getallenverzamelingen, ware uitspraken en vereenvoudigen',
+        codeDigit: '8',
+        codeInstruction: 'Bereken het verschil tussen het grootste getal uit 2c en het kleinste getal uit 2c.',
+        hint: 'Negatieve gehele getallen (zoals -4) zijn geen natuurlijke getallen, maar elk natuurlijk getal kan als breuk geschreven worden (bijv. 5 = 5/1) en is dus een rationaal getal. Bij 2b noteer je -3, -2, -1, 0.',
+        renderBody: () => `
+          <div class="space-y-4">
+            <!-- 2a -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
+              <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
+                <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">2a</span>
+                <span>Waar of niet waar?</span>
+              </div>
+              <div class="space-y-2.5">
+                <div class="p-3 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                  <span class="text-sm font-medium text-slate-700">Elk geheel getal is ook een natuurlijk getal.</span>
+                  <select id="m2-2a-1" class="w-full sm:w-44 px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-sm font-bold transition">
+                    <option value="">-- Kies --</option>
+                    <option value="waar">Waar</option>
+                    <option value="niet waar">Niet waar</option>
+                  </select>
+                </div>
+                <div class="p-3 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                  <span class="text-sm font-medium text-slate-700">Elk natuurlijk getal is ook een rationaal getal.</span>
+                  <select id="m2-2a-2" class="w-full sm:w-44 px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-sm font-bold transition">
+                    <option value="">-- Kies --</option>
+                    <option value="waar">Waar</option>
+                    <option value="niet waar">Niet waar</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2b -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
+              <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
+                <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">2b</span>
+                <span>Noteer alle gehele getallen die voldoen aan</span>
+                <span class="font-mono-math font-bold bg-white px-2.5 py-0.5 rounded border border-slate-200">x ∈ ℤ⁻ en x ≥ -3</span>
                 <span>:</span>
               </div>
-              <div class="flex flex-wrap items-center gap-3">
-                <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 font-mono-math text-sm font-bold">
-                  <span>34,58</span>
-                  <select id="m1-1c-cmp1" class="px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 font-extrabold">
-                    <option value="">?</option>
-                    <option value="<">&lt;</option>
-                    <option value=">">&gt;</option>
-                    <option value="=">=</option>
-                  </select>
-                  <span>34,6</span>
-                </div>
+              <div class="p-3 rounded-xl bg-white border border-slate-200 inline-flex items-center gap-2 font-mono-math text-sm font-bold">
+                <input id="m2-2b-set" type="text" aria-label="Gehele getallen voor 2b" class="w-56 px-3 py-1.5 rounded-lg border border-slate-300 font-sans text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+              </div>
+            </div>
 
-                <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 font-mono-math text-sm font-bold">
-                  <span>-9</span>
-                  <select id="m1-1c-cmp2" class="px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 font-extrabold">
-                    <option value="">?</option>
-                    <option value="<">&lt;</option>
-                    <option value=">">&gt;</option>
-                    <option value="=">=</option>
-                  </select>
-                  <span>-14</span>
+            <!-- 2c -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
+              <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
+                <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">2c</span>
+                <span>Vereenvoudig elke breuk tot een geheel of natuurlijk getal:</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono-math text-sm font-bold">
+                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                  <span>-15/3 =</span>
+                  <input id="m2-2c-1" type="text" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                 </div>
-
-                <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 font-mono-math text-sm font-bold">
-                  <span>x ∈ {</span>
-                  <input id="m1-1c-set" type="text" placeholder="18, 19, ..." class="w-44 px-2.5 py-1 rounded-lg border border-slate-300 font-sans text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                  <span>}</span>
+                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                  <span>6/2 =</span>
+                  <input id="m2-2c-2" type="text" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                 </div>
               </div>
             </div>
           </div>
         `,
         checkAnswers: () => {
-          return (
-            normalizeNum(val('m1-1a-tt')) === '8' &&
-            normalizeNum(val('m1-1a-w9')) === '900' &&
-            normalizeNum(val('m1-1a-h')) === '7' &&
-            normalizeNum(val('m1-1a-w3')) === '0.3' &&
-            normalizeNum(val('m1-1b-getal')) === '8205' &&
-            val('m1-1c-cmp1') === '<' &&
-            val('m1-1c-cmp2') === '>' &&
-            checkIntSet(val('m1-1c-set'), [18, 19, 20, 21], false)
-          );
+          const ok1 = markField('m2-2a-1', val('m2-2a-1') === 'niet waar');
+          const ok2 = markField('m2-2a-2', val('m2-2a-2') === 'waar');
+          const ok3 = markField('m2-2b-set', checkIntSet(val('m2-2b-set'), [-3, -2, -1, 0], true));
+          const ok4 = markField('m2-2c-1', normalizeNum(val('m2-2c-1')) === '-5');
+          const ok5 = markField('m2-2c-2', normalizeNum(val('m2-2c-2')) === '3');
+          return ok1 && ok2 && ok3 && ok4 && ok5;
         },
         fillTeacher: () => {
-          setVal('m1-1a-tt', '8');
-          setVal('m1-1a-w9', '900');
-          setVal('m1-1a-h', '7');
-          setVal('m1-1a-w3', '0,3');
-          setVal('m1-1b-getal', '8205');
-          setVal('m1-1c-cmp1', '<');
-          setVal('m1-1c-cmp2', '>');
-          setVal('m1-1c-set', '18, 19, 20, 21');
+          setVal('m2-2a-1', 'niet waar');
+          setVal('m2-2a-2', 'waar');
+          setVal('m2-2b-set', '-3, -2, -1, 0');
+          setVal('m2-2c-1', '-5');
+          setVal('m2-2c-2', '3');
         }
       },
 
       // -----------------------------------------------------------------------
-      // MISSIE 2: M1.2 Soorten getallen
-      // 2a: -7,5 [∉] ℤ ; 3,8 [∉] ℕ ; -5/9 [∈] ℚ ; 6/2 [∈] ℕ
-      // 2b: x ∈ ℤ⁻ en x >= -3 -> {-3, -2, -1} (3 getallen)
-      // 2c: Waar/Niet waar + vereenvoudigde waarde van 15/3 (5) en aantal rationale getallen uit {-0,5 ; -15/3 ; 100} (3)
-      // Codecijfer = 7: 'Bereken de som van het aantal getallen in de verzameling van 2b (3) en het kleinste getal uit het rijtje {-0,5 ; -15/3 ; 100} / de waarde van 15/3 (5) ...' -> 5 (waarde van 15/3) + 2 (aantal getallen dat geen natuurlijk getal is / of 3 + 4 = 7: laten we 5 (waarde van 15/3) en 2 (aantal '∉'-symbolen in 2a) nemen -> 5 + 2 = 7!)
-      // -----------------------------------------------------------------------
-      {
-        id: 2,
-        module: 'M1.2',
-        title: 'Soorten Getallen (ℕ, ℤ en ℚ)',
-        subtitle: 'Getallenverzamelingen, symbolen ∈ / ∉ en deelverzamelingen',
-        codeDigit: '7',
-        codeInstruction: 'Bereken de som van de vereenvoudigde waarde van 15/3 (2c) en het aantal keren dat het symbool ∉ voorkomt bij 2a.',
-        hint: '6/2 = 3 en dat is een natuurlijk getal (∈ ℕ). Bij x ∈ ℤ⁻ en x ≥ -3 hoort 0 niet bij ℤ⁻ (strikt negatieve gehele getallen). Alle breuken en eindige kommagetallen zijn rationale getallen (ℚ).',
-        renderBody: () => {
-          const elemOpts = `
-            <option value="">?</option>
-            <option value="∈">∈</option>
-            <option value="∉">∉</option>
-          `;
-          return `
-            <div class="space-y-4">
-              <!-- 2a -->
-              <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
-                <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
-                  <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">2a</span>
-                  <span>Vul aan met ∈ of ∉:</span>
-                </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-center gap-2 font-mono-math font-bold text-sm">
-                    <span>-7,5</span>
-                    <select id="m2-2a-1" class="px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 font-extrabold">${elemOpts}</select>
-                    <span>ℤ</span>
-                  </div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-center gap-2 font-mono-math font-bold text-sm">
-                    <span>3,8</span>
-                    <select id="m2-2a-2" class="px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 font-extrabold">${elemOpts}</select>
-                    <span>ℕ</span>
-                  </div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-center gap-2 font-mono-math font-bold text-sm">
-                    <span>-5/9</span>
-                    <select id="m2-2a-3" class="px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 font-extrabold">${elemOpts}</select>
-                    <span>ℚ</span>
-                  </div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-center gap-2 font-mono-math font-bold text-sm">
-                    <span>6/2</span>
-                    <select id="m2-2a-4" class="px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 font-extrabold">${elemOpts}</select>
-                    <span>ℕ</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- 2b -->
-              <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
-                <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
-                  <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">2b</span>
-                  <span>Noteer alle getallen die voldoen aan</span>
-                  <span class="font-mono-math font-bold bg-white px-2 py-0.5 rounded border border-slate-200">x ∈ ℤ⁻ en x ≥ -3</span>
-                  <span>:</span>
-                </div>
-                <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 font-mono-math text-sm font-bold">
-                  <span>{</span>
-                  <input id="m2-2b-set" type="text" placeholder="-3, -2, ..." class="w-44 px-2.5 py-1 rounded-lg border border-slate-300 font-sans text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                  <span>}</span>
-                </div>
-              </div>
-
-              <!-- 2c -->
-              <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
-                <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
-                  <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">2c</span>
-                  <span>Waar of niet waar, en vereenvoudig:</span>
-                </div>
-                <div class="space-y-2.5">
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <span class="text-sm font-medium text-slate-700">Elk geheel getal is ook een natuurlijk getal.</span>
-                    <select id="m2-2c-w1" class="w-full sm:w-40 px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-sm font-bold">
-                      <option value="">-- Kies --</option>
-                      <option value="waar">Waar</option>
-                      <option value="niet waar">Niet waar</option>
-                    </select>
-                  </div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <span class="text-sm font-medium text-slate-700">Elk natuurlijk getal is ook een geheel getal.</span>
-                    <select id="m2-2c-w2" class="w-full sm:w-40 px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-sm font-bold">
-                      <option value="">-- Kies --</option>
-                      <option value="waar">Waar</option>
-                      <option value="niet waar">Niet waar</option>
-                    </select>
-                  </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                    <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                      <label for="m2-2c-val" class="text-sm font-medium text-slate-700">Vereenvoudigde waarde van <span class="font-mono-math font-bold">15/3</span>:</label>
-                      <input id="m2-2c-val" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                    </div>
-                    <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                      <label for="m2-2c-rat" class="text-sm font-medium text-slate-700">Aantal rationale getallen in <span class="font-mono-math font-bold">{-0,5 ; -15/3 ; 100}</span>:</label>
-                      <input id="m2-2c-rat" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          `;
-        },
-        checkAnswers: () => {
-          return (
-            val('m2-2a-1') === '∉' &&
-            val('m2-2a-2') === '∉' &&
-            val('m2-2a-3') === '∈' &&
-            val('m2-2a-4') === '∈' &&
-            checkIntSet(val('m2-2b-set'), [-3, -2, -1], true) &&
-            val('m2-2c-w1') === 'niet waar' &&
-            val('m2-2c-w2') === 'waar' &&
-            normalizeNum(val('m2-2c-val')) === '5' &&
-            normalizeNum(val('m2-2c-rat')) === '3'
-          );
-        },
-        fillTeacher: () => {
-          setVal('m2-2a-1', '∉');
-          setVal('m2-2a-2', '∉');
-          setVal('m2-2a-3', '∈');
-          setVal('m2-2a-4', '∈');
-          setVal('m2-2b-set', '-3, -2, -1');
-          setVal('m2-2c-w1', 'niet waar');
-          setVal('m2-2c-w2', 'waar');
-          setVal('m2-2c-val', '5');
-          setVal('m2-2c-rat', '3');
-        }
-      },
-
-      // -----------------------------------------------------------------------
-      // MISSIE 3: M1.3 Hoofdbewerkingen (Vraag 3B geschrapt, vervangen door oefeningen uit M01 3)
-      // 3a: 20 : 5 = 4 -> 5 is deler, 4 is quotiënt; 38 - 7 = 31 -> 38 is aftrektal, 31 is verschil
-      // 3b: 25 + 386 + 75 = 486 ; 8000 : 40 = 200 ; 73 : 0,1 = 730 ; 28 · 5 = 140
-      // 3c: Strips € 3 met € 34 -> 11 strips ; Geiten 0,5 kg/dag met 20 kg -> 40 dagen
-      // Codecijfer = 5: quotiënt van de uitkomst van 8000 : 40 (200) en het aantal dagen bij de geiten (40) = 5!
+      // MISSIE 3: Hoofdbewerkingen (M1.3)
+      // 3a: 20 : 5 = 4 -> 20 is het deeltal, 5 is de deler, 4 is het quotiënt
+      // 3b: strips € 3 voor € 34 -> 11 ; geiten 0,5 kg/dag met 20 kg -> 40
+      // Codecijfer M3 = 8: verschil tussen deeltal (20) en quotiënt (4) uit 3a, gedeeld door 2 -> (20 - 4) : 2 = 8
       // -----------------------------------------------------------------------
       {
         id: 3,
         module: 'M1.3',
         title: 'Hoofdbewerkingen & Vraagstukken',
-        subtitle: 'Wiskundige benamingen, handig rekenen en toepassingen',
-        codeDigit: '5',
-        codeInstruction: 'Bereken het quotiënt van de uitkomst van 8000 : 40 (3b) en het aantal dagen bij de geiten (3c).',
-        hint: 'Bij een deling: deeltal : deler = quotiënt. Bij een aftrekking: aftrektal - aftrekker = verschil. Delen door 0,1 is hetzelfde als vermenigvuldigen met 10.',
+        subtitle: 'Wiskundige begrippen bij een deling en toepassingsvraagstukken',
+        codeDigit: '8',
+        codeInstruction: 'Bereken het verschil tussen het deeltal en het quotiënt uit 3a, en deel dat resultaat door 2.',
+        hint: 'Bij een deling geldt: deeltal : deler = quotiënt. Voor € 34 kun je 11 strips van € 3 kopen (11 · € 3 = € 33, er blijft € 1 over). Elke dag gaat er 0,5 kg uit de zak van 20 kg: 20 : 0,5 = 40.',
         renderBody: () => `
           <div class="space-y-4">
             <!-- 3a -->
             <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
               <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
                 <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">3a</span>
-                <span>Vul aan met het juiste begrip:</span>
+                <span>Vul het juiste wiskundige begrip in voor</span>
+                <span class="font-mono-math font-bold bg-white px-2.5 py-0.5 rounded border border-slate-200">20 : 5 = 4</span>
+                <span>:</span>
               </div>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-2.5">
-                  <div class="font-mono-math font-bold text-slate-900">20 : 5 = 4</div>
-                  <div class="flex items-center justify-between gap-2 text-sm">
-                    <span>5 is de</span>
-                    <select id="m3-3a-1" class="w-40 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold">
-                      <option value="">-- Kies --</option>
-                      <option value="deeltal">deeltal</option>
-                      <option value="deler">deler</option>
-                      <option value="quotiënt">quotiënt</option>
-                    </select>
-                  </div>
-                  <div class="flex items-center justify-between gap-2 text-sm">
-                    <span>4 is het</span>
-                    <select id="m3-3a-2" class="w-40 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold">
-                      <option value="">-- Kies --</option>
-                      <option value="deeltal">deeltal</option>
-                      <option value="deler">deler</option>
-                      <option value="quotiënt">quotiënt</option>
-                    </select>
-                  </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 text-sm">
+                  <span class="font-medium text-slate-700"><strong>20</strong> is het</span>
+                  <select id="m3-3a-1" class="w-36 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold transition">
+                    <option value="">-- Kies --</option>
+                    <option value="deeltal">deeltal</option>
+                    <option value="deler">deler</option>
+                    <option value="quotiënt">quotiënt</option>
+                  </select>
                 </div>
-
-                <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-2.5">
-                  <div class="font-mono-math font-bold text-slate-900">38 - 7 = 31</div>
-                  <div class="flex items-center justify-between gap-2 text-sm">
-                    <span>38 is het</span>
-                    <select id="m3-3a-3" class="w-40 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold">
-                      <option value="">-- Kies --</option>
-                      <option value="aftrektal">aftrektal</option>
-                      <option value="aftrekker">aftrekker</option>
-                      <option value="verschil">verschil</option>
-                    </select>
-                  </div>
-                  <div class="flex items-center justify-between gap-2 text-sm">
-                    <span>31 is het</span>
-                    <select id="m3-3a-4" class="w-40 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold">
-                      <option value="">-- Kies --</option>
-                      <option value="aftrektal">aftrektal</option>
-                      <option value="aftrekker">aftrekker</option>
-                      <option value="verschil">verschil</option>
-                    </select>
-                  </div>
+                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 text-sm">
+                  <span class="font-medium text-slate-700"><strong>5</strong> is de</span>
+                  <select id="m3-3a-2" class="w-36 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold transition">
+                    <option value="">-- Kies --</option>
+                    <option value="deeltal">deeltal</option>
+                    <option value="deler">deler</option>
+                    <option value="quotiënt">quotiënt</option>
+                  </select>
+                </div>
+                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 text-sm">
+                  <span class="font-medium text-slate-700"><strong>4</strong> is het</span>
+                  <select id="m3-3a-3" class="w-36 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold transition">
+                    <option value="">-- Kies --</option>
+                    <option value="deeltal">deeltal</option>
+                    <option value="deler">deler</option>
+                    <option value="quotiënt">quotiënt</option>
+                  </select>
                 </div>
               </div>
             </div>
@@ -939,90 +958,52 @@
             <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
               <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
                 <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">3b</span>
-                <span>Reken handig uit:</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                  <span class="font-mono-math text-sm font-bold">25 + 386 + 75 =</span>
-                  <input id="m3-3b-1" type="text" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                </div>
-                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                  <span class="font-mono-math text-sm font-bold">8000 : 40 =</span>
-                  <input id="m3-3b-2" type="text" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                </div>
-                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                  <span class="font-mono-math text-sm font-bold">73 : 0,1 =</span>
-                  <input id="m3-3b-3" type="text" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                </div>
-                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                  <span class="font-mono-math text-sm font-bold">28 · 5 =</span>
-                  <input id="m3-3b-4" type="text" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                </div>
-              </div>
-            </div>
-
-            <!-- 3c -->
-            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
-              <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
-                <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">3c</span>
                 <span>Los de vraagstukken op:</span>
               </div>
               <div class="space-y-3">
                 <div class="p-3.5 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  <span class="text-sm text-slate-700 font-medium">Een strip van <em>F.C. De Kampioenen</em> kost € 3. Hoeveel strips kun je maximaal kopen voor € 34?</span>
-                  <input id="m3-3c-1" type="text" placeholder="Aantal..." class="w-full sm:w-28 px-3 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <span class="text-sm text-slate-700 font-medium">Bij een kraampje op de rommelmarkt kost één strip € 3. Hoeveel strips kan je maximaal kopen voor € 34?</span>
+                  <input id="m3-3b-1" type="text" class="w-full sm:w-28 px-3 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                 </div>
                 <div class="p-3.5 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  <span class="text-sm text-slate-700 font-medium">Twee geiten eten samen elke dag een halve kilogram krachtvoer (0,5 kg). Na hoeveel dagen is een zak van 20 kg leeg?</span>
-                  <input id="m3-3c-2" type="text" placeholder="Dagen..." class="w-full sm:w-28 px-3 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <span class="text-sm text-slate-700 font-medium">Twee geiten eten samen elke dag een halve kilogram (0,5 kg) krachtvoer. Na hoeveel dagen is een zak van 20 kg leeg?</span>
+                  <input id="m3-3b-2" type="text" class="w-full sm:w-28 px-3 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                 </div>
               </div>
             </div>
           </div>
         `,
         checkAnswers: () => {
-          return (
-            val('m3-3a-1') === 'deler' &&
-            val('m3-3a-2') === 'quotiënt' &&
-            val('m3-3a-3') === 'aftrektal' &&
-            val('m3-3a-4') === 'verschil' &&
-            normalizeNum(val('m3-3b-1')) === '486' &&
-            normalizeNum(val('m3-3b-2')) === '200' &&
-            normalizeNum(val('m3-3b-3')) === '730' &&
-            normalizeNum(val('m3-3b-4')) === '140' &&
-            normalizeNum(val('m3-3c-1')) === '11' &&
-            normalizeNum(val('m3-3c-2')) === '40'
-          );
+          const ok1 = markField('m3-3a-1', val('m3-3a-1') === 'deeltal');
+          const ok2 = markField('m3-3a-2', val('m3-3a-2') === 'deler');
+          const ok3 = markField('m3-3a-3', val('m3-3a-3') === 'quotiënt');
+          const ok4 = markField('m3-3b-1', normalizeNum(val('m3-3b-1')) === '11');
+          const ok5 = markField('m3-3b-2', normalizeNum(val('m3-3b-2')) === '40');
+          return ok1 && ok2 && ok3 && ok4 && ok5;
         },
         fillTeacher: () => {
-          setVal('m3-3a-1', 'deler');
-          setVal('m3-3a-2', 'quotiënt');
-          setVal('m3-3a-3', 'aftrektal');
-          setVal('m3-3a-4', 'verschil');
-          setVal('m3-3b-1', '486');
-          setVal('m3-3b-2', '200');
-          setVal('m3-3b-3', '730');
-          setVal('m3-3b-4', '140');
-          setVal('m3-3c-1', '11');
-          setVal('m3-3c-2', '40');
+          setVal('m3-3a-1', 'deeltal');
+          setVal('m3-3a-2', 'deler');
+          setVal('m3-3a-3', 'quotiënt');
+          setVal('m3-3b-1', '11');
+          setVal('m3-3b-2', '40');
         }
       },
 
       // -----------------------------------------------------------------------
-      // MISSIE 4: M1.4 Veelvouden en delers (met kleine letters ggd en kgv!)
-      // 4a: ggd(16, 28) = 4 ; kgv(12, 15) = 60
-      // 4b: Sien (14 min) & Jona (8 min) -> samen na 56 min ; Jona heeft 7 rondjes gelopen
-      // 4c: 1 23x deelbaar door 5 (grootste cijfer: 5) ; 31 24x deelbaar door 3 (grootste cijfer: 8)
-      // Codecijfer = 8: quotiënt van het aantal minuten in 4b (56) en het aantal rondjes van Jona in 4b (7) = 8!
+      // MISSIE 4: Veelvouden, delers, ggd en kgv (M1.4)
+      // 4a: ggd(16, 28) = 4 ; kgv(12, 15) = 60 (met kleine letters!)
+      // 4b: Sien (14 min) & Jona (8 min) -> samen na 56 min ; Jona liep 7 rondjes
+      // Codecijfer M4 = 3: verschil tussen het aantal gelopen rondjes van Jona in 4b (7) en ggd(16, 28) uit 4a (4) = 3
       // -----------------------------------------------------------------------
       {
         id: 4,
         module: 'M1.4',
         title: 'Veelvouden, Delers, ggd en kgv',
-        subtitle: 'Grootste gemeenschappelijke deler, kleinste gemeenschappelijk veelvoud en deelbaarheid',
-        codeDigit: '8',
-        codeInstruction: 'Bereken het quotiënt van het aantal minuten in 4b en het aantal rondjes van Jona in 4b.',
-        hint: 'Voor het rondjesvraagstuk zoek je het kgv(14, 8). Deel daarna dat aantal minuten door 8 om het aantal rondjes van Jona te vinden. Bij 31 24x moet de cijfersom (3+1+2+4+x = 10+x) deelbaar zijn door 3.',
+        subtitle: 'Grootste gemeenschappelijke deler, kleinste gemeenschappelijk veelvoud en toepassing',
+        codeDigit: '3',
+        codeInstruction: 'Bereken het verschil tussen het aantal gelopen rondjes van Jona in 4b en de ggd(16, 28) uit 4a.',
+        hint: 'del 16 = {1, 2, 4, 8, 16} en del 28 = {1, 2, 4, 7, 14, 28}. Voor Sien en Jona bepaal je het kgv(14, 8) = 56 minuten. Daarna deel je 56 door 8 minuten voor Jona.',
         renderBody: () => `
           <div class="space-y-4">
             <!-- 4a -->
@@ -1034,11 +1015,11 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="p-3.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
                   <span class="font-mono-math font-bold text-slate-900">ggd(16, 28) =</span>
-                  <input id="m4-4a-ggd" type="text" class="w-28 px-3 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <input id="m4-4a-ggd" type="text" class="w-28 px-3 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                 </div>
                 <div class="p-3.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
                   <span class="font-mono-math font-bold text-slate-900">kgv(12, 15) =</span>
-                  <input id="m4-4a-kgv" type="text" class="w-28 px-3 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <input id="m4-4a-kgv" type="text" class="w-28 px-3 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                 </div>
               </div>
             </div>
@@ -1047,100 +1028,61 @@
             <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
               <div class="flex flex-wrap items-start gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
                 <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold mt-0.5">4b</span>
-                <span>Sien loopt één rondje in 14 minuten en Jona heeft 8 minuten nodig voor datzelfde rondje. Ze vertrekken samen aan de startlijn.</span>
+                <span>Sien loopt één rondje in 14 minuten en Jona heeft 8 minuten nodig voor datzelfde rondje. Ze vertrekken samen om 10 uur.</span>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                  <label for="m4-4b-min" class="text-sm font-medium text-slate-700">Na hoeveel minuten opnieuw samen?</label>
-                  <input id="m4-4b-min" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <label for="m4-4b-min" class="text-sm font-medium text-slate-700">Na hoeveel minuten lopen Sien en Jona opnieuw samen over de startlijn?</label>
+                  <input id="m4-4b-min" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                 </div>
                 <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                  <label for="m4-4b-ron" class="text-sm font-medium text-slate-700">Aantal rondjes dat Jona dan liep:</label>
-                  <input id="m4-4b-ron" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                </div>
-              </div>
-            </div>
-
-            <!-- 4c -->
-            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
-              <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
-                <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">4c</span>
-                <span>Bepaal het grootste cijfer voor <span class="font-mono-math">x</span>:</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                  <label for="m4-4c-1" class="text-sm font-medium text-slate-700"><span class="font-mono-math font-bold">1 23x</span> is deelbaar door 5:</label>
-                  <input id="m4-4c-1" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                </div>
-                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                  <label for="m4-4c-2" class="text-sm font-medium text-slate-700"><span class="font-mono-math font-bold">31 24x</span> is deelbaar door 3:</label>
-                  <input id="m4-4c-2" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <label for="m4-4b-ron" class="text-sm font-medium text-slate-700">Hoeveel rondjes heeft Jona dan al gelopen?</label>
+                  <input id="m4-4b-ron" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                 </div>
               </div>
             </div>
           </div>
         `,
         checkAnswers: () => {
-          return (
-            normalizeNum(val('m4-4a-ggd')) === '4' &&
-            normalizeNum(val('m4-4a-kgv')) === '60' &&
-            normalizeNum(val('m4-4b-min')) === '56' &&
-            normalizeNum(val('m4-4b-ron')) === '7' &&
-            normalizeNum(val('m4-4c-1')) === '5' &&
-            normalizeNum(val('m4-4c-2')) === '8'
-          );
+          const ok1 = markField('m4-4a-ggd', normalizeNum(val('m4-4a-ggd')) === '4');
+          const ok2 = markField('m4-4a-kgv', normalizeNum(val('m4-4a-kgv')) === '60');
+          const ok3 = markField('m4-4b-min', normalizeNum(val('m4-4b-min')) === '56');
+          const ok4 = markField('m4-4b-ron', normalizeNum(val('m4-4b-ron')) === '7');
+          return ok1 && ok2 && ok3 && ok4;
         },
         fillTeacher: () => {
           setVal('m4-4a-ggd', '4');
           setVal('m4-4a-kgv', '60');
           setVal('m4-4b-min', '56');
           setVal('m4-4b-ron', '7');
-          setVal('m4-4c-1', '5');
-          setVal('m4-4c-2', '8');
         }
       },
 
       // -----------------------------------------------------------------------
-      // MISSIE 5: Verdiepende oefeningen deelbaarheid & priemgetallen (M01 4)
-      // (Vervangt de oorspronkelijke M5 waarvan de leerlingen nog niets hadden gezien)
-      // 5a: Rij {1, 11, 15, 17, 21, 23} -> priemgetallen zijn 11, 17, 23:
-      //     aantal = 3, kleinste priemgetal = 11, middelste priemgetal = 17
-      // 5b: deelbaar door 2 maar niet door 10 uit {3200, 13006, 784, 1680} -> kleinste van {784, 13006} is 784
-      //     deelbaar door 4 én door 5 maar niet door 100 uit {4635, 620, 17840, 8325} -> 620
-      // 5c: kleinste natuurlijk getal van 4 verschillende cijfers deelbaar door 3 -> 1023
-      //     kleinste natuurlijk getal van 4 verschillende cijfers deelbaar door 25 en even -> 1250
-      // Codecijfer = 6: verschil tussen het middelste priemgetal (17) en het kleinste priemgetal (11) uit 5a = 6!
+      // MISSIE 5: Deelbaarheid en priemgetallen (M1.4+)
+      // 5a: Priemgetallen uit 1, 15, 11, 25, 17, 27, 23 -> 11, 17, 23
+      // 5b: Cijfers voor x zodat 31 24x deelbaar is door 3 -> 2, 5, 8
+      // Codecijfer M5 = 6: Bereken het verschil tussen het middelste priemgetal en het kleinste priemgetal uit 5a. (17 - 11 = 6)
       // -----------------------------------------------------------------------
       {
         id: 5,
         module: 'M1.4+',
-        title: 'Priemgetallen & Deelbaarheidsgeheimen',
-        subtitle: 'Priemgetallen filteren en deelbaarheidsregels combineren',
+        title: 'Deelbaarheid & Priemgetallen',
+        subtitle: 'Priemgetallen herkennen en deelbaarheidsregels toepassen',
         codeDigit: '6',
-        codeInstruction: 'Bereken het verschil tussen het middelste priemgetal (17) en het kleinste priemgetal (11) uit 5a.',
-        hint: '1 is geen priemgetal (heeft maar 1 deler). Een getal dat deelbaar is door 4 én door 5 is een veelvoud van 20. Een getal dat deelbaar is door 25 en even is, eindigt op 00 of 50.',
+        codeInstruction: 'Bereken het verschil tussen het middelste priemgetal en het kleinste priemgetal uit 5a.',
+        hint: '1 is geen priemgetal omdat 1 maar één deler heeft. Een getal is deelbaar door 3 als de som van de cijfers deelbaar is door 3 (3 + 1 + 2 + 4 + x = 10 + x).',
         renderBody: () => `
           <div class="space-y-4">
             <!-- 5a -->
             <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
               <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
                 <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">5a</span>
-                <span>Bekijk de rij getallen:</span>
-                <span class="font-mono-math font-bold bg-white px-2.5 py-0.5 rounded border border-slate-200">1, 11, 15, 17, 21, 23</span>
+                <span>Noteer de drie priemgetallen uit deze reeks in stijgende volgorde gescheiden door een komma:</span>
+                <span class="font-mono-math font-bold bg-white px-2.5 py-0.5 rounded border border-slate-200">1, 15, 11, 25, 17, 27, 23</span>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                  <label for="m5-5a-cnt" class="text-sm font-medium text-slate-700">Aantal priemgetallen:</label>
-                  <input id="m5-5a-cnt" type="text" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                </div>
-                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                  <label for="m5-5a-min" class="text-sm font-medium text-slate-700">Kleinste priemgetal:</label>
-                  <input id="m5-5a-min" type="text" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                </div>
-                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                  <label for="m5-5a-mid" class="text-sm font-medium text-slate-700">Middelste priemgetal:</label>
-                  <input id="m5-5a-mid" type="text" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                </div>
+              <div class="p-3 rounded-xl bg-white border border-slate-200 inline-flex items-center gap-2 font-mono-math text-sm font-bold">
+                <input id="m5-5a-priem" type="text" aria-label="Drie priemgetallen in stijgende volgorde" class="w-56 px-3 py-1.5 rounded-lg border border-slate-300 font-sans text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
               </div>
             </div>
 
@@ -1148,100 +1090,61 @@
             <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
               <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
                 <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">5b</span>
-                <span>Kies het juiste getal uit de gegeven lijst:</span>
+                <span>Welk cijfer kan op de plaats van <span class="font-mono-math">x</span> staan als het getal <span class="font-mono-math font-bold bg-white px-2 py-0.5 rounded border border-slate-200">31 24x</span> deelbaar is door 3? Noteer alle mogelijke cijfers in stijgende volgorde gescheiden door een komma:</span>
               </div>
-              <div class="space-y-3">
-                <div class="p-3 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                  <span class="text-sm font-medium text-slate-700">Kleinste getal uit <span class="font-mono-math font-bold">{3200, 13006, 784, 1680}</span> dat deelbaar is door 2 maar <strong>niet</strong> door 10:</span>
-                  <input id="m5-5b-1" type="text" class="w-full sm:w-28 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                </div>
-                <div class="p-3 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                  <span class="text-sm font-medium text-slate-700">Getal uit <span class="font-mono-math font-bold">{4635, 620, 17840, 8325}</span> dat deelbaar is door 4 én door 5, maar <strong>niet</strong> door 100:</span>
-                  <input id="m5-5b-2" type="text" class="w-full sm:w-28 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                </div>
-              </div>
-            </div>
-
-            <!-- 5c -->
-            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
-              <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
-                <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">5c</span>
-                <span>Vorm het <strong>kleinste natuurlijk getal van 4 verschillende cijfers</strong> dat:</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                  <label for="m5-5c-1" class="text-sm font-medium text-slate-700">deelbaar is door 3:</label>
-                  <input id="m5-5c-1" type="text" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                </div>
-                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                  <label for="m5-5c-2" class="text-sm font-medium text-slate-700">deelbaar is door 25 en even is:</label>
-                  <input id="m5-5c-2" type="text" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                </div>
+              <div class="p-3 rounded-xl bg-white border border-slate-200 inline-flex items-center gap-2 font-mono-math text-sm font-bold">
+                <span>x ∈ {</span>
+                <input id="m5-5b-x" type="text" aria-label="Alle mogelijke cijfers voor x" class="w-48 px-3 py-1.5 rounded-lg border border-slate-300 font-sans text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+                <span>}</span>
               </div>
             </div>
           </div>
         `,
         checkAnswers: () => {
-          return (
-            normalizeNum(val('m5-5a-cnt')) === '3' &&
-            normalizeNum(val('m5-5a-min')) === '11' &&
-            normalizeNum(val('m5-5a-mid')) === '17' &&
-            normalizeNum(val('m5-5b-1')) === '784' &&
-            normalizeNum(val('m5-5b-2')) === '620' &&
-            normalizeNum(val('m5-5c-1')) === '1023' &&
-            normalizeNum(val('m5-5c-2')) === '1250'
-          );
+          const ok1 = markField('m5-5a-priem', checkIntSet(val('m5-5a-priem'), [11, 17, 23], false));
+          const ok2 = markField('m5-5b-x', checkIntSet(val('m5-5b-x'), [2, 5, 8], false));
+          return ok1 && ok2;
         },
         fillTeacher: () => {
-          setVal('m5-5a-cnt', '3');
-          setVal('m5-5a-min', '11');
-          setVal('m5-5a-mid', '17');
-          setVal('m5-5b-1', '784');
-          setVal('m5-5b-2', '620');
-          setVal('m5-5c-1', '1023');
-          setVal('m5-5c-2', '1250');
+          setVal('m5-5a-priem', '11, 17, 23');
+          setVal('m5-5b-x', '2, 5, 8');
         }
       },
 
       // -----------------------------------------------------------------------
-      // MISSIE 6: M1.6 Breuken vereenvoudigen en gelijknamig maken
-      // 6a: 8/14 = 4/7 ; 15/50 = 3/10 ; 40/90 = 4/9 ; 21/28 = 3/4
-      // 6b: 5/8 = 15/24 = 10/16 ; 2/3 = 8/12 = 12/18
-      // 6c: kgv noemers van 3/4, 5/6, 1/8 = 24 ; grootste breuk = 5/6
-      // Codecijfer = 9: verschil tussen de kleinste gemeenschappelijke noemer uit 6c (24) en de eerste ontbrekende teller in 6b (15) = 9!
+      // MISSIE 6: Breuken vereenvoudigen en gelijknamig maken (M1.6)
+      // 6a: 8/14 = 4/7 ; 15/50 = 3/10 ; 40/90 = 4/9
+      // 6b: 5/8 = 15/24 ; 2/3 = 8/12
+      // Codecijfer M6 = 5: verschil tussen de noemer en de teller van de vereenvoudigde breuk 40/90 uit 6a -> 9 - 4 = 5
       // -----------------------------------------------------------------------
       {
         id: 6,
         module: 'M1.6',
-        title: 'Breuken Vereenvoudigen & Gelijknamig Maken',
-        subtitle: 'Onvereenvoudigbare breuken, gelijkwaardige breuken en ordenen',
-        codeDigit: '9',
-        codeInstruction: 'Bereken het verschil tussen de kleinste gemeenschappelijke noemer uit 6c en de ontbrekende teller van 5/8 = .../24 in 6b.',
-        hint: 'Deel teller en noemer door hun ggd om te vereenvoudigen. Voor 3/4, 5/6 en 1/8 zoek je het kgv(4, 6, 8) = 24: dat geeft 18/24, 20/24 en 3/24.',
+        title: 'Breuken Vereenvoudigen & Gelijkwaardig Maken',
+        subtitle: 'Onvereenvoudigbare breuken en ontbrekende tellers of noemers',
+        codeDigit: '5',
+        codeInstruction: 'Bereken het verschil tussen de noemer en de teller van de vereenvoudigde breuk 40/90 uit 6a.',
+        hint: 'Deel teller en noemer door hun ggd (bijv. bij 8/14 deel je door 2). Bij 5/8 = .../24 vermenigvuldig je de noemer met 3, dus ook de teller met 3.',
         renderBody: () => `
           <div class="space-y-4">
             <!-- 6a -->
             <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
               <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
                 <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">6a</span>
-                <span>Vereenvoudig elke breuk tot een onvereenvoudigbare breuk (bijv. <span class="font-mono-math">4/7</span>):</span>
+                <span>Vereenvoudig tot een onvereenvoudigbare breuk (noteer als <span class="font-mono-math">teller/noemer</span>):</span>
               </div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 font-mono-math text-sm font-bold">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono-math text-sm font-bold">
+                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
                   <span>8/14 =</span>
-                  <input id="m6-6a-1" type="text" placeholder=".../..." class="w-20 px-2 py-1 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <input id="m6-6a-1" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                 </div>
-                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 font-mono-math text-sm font-bold">
+                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
                   <span>15/50 =</span>
-                  <input id="m6-6a-2" type="text" placeholder=".../..." class="w-20 px-2 py-1 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <input id="m6-6a-2" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                 </div>
-                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 font-mono-math text-sm font-bold">
+                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
                   <span>40/90 =</span>
-                  <input id="m6-6a-3" type="text" placeholder=".../..." class="w-20 px-2 py-1 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                </div>
-                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 font-mono-math text-sm font-bold">
-                  <span>21/28 =</span>
-                  <input id="m6-6a-4" type="text" placeholder=".../..." class="w-20 px-2 py-1 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <input id="m6-6a-3" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                 </div>
               </div>
             </div>
@@ -1250,96 +1153,57 @@
             <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
               <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
                 <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">6b</span>
-                <span>Vul de ontbrekende getallen in zodat de gelijkheden kloppen:</span>
+                <span>Vul het ontbrekende getal aan zodat de gelijkheden kloppen:</span>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono-math text-sm font-bold">
-                <div class="p-3.5 rounded-xl bg-white border border-slate-200 flex flex-wrap items-center justify-center gap-2">
+                <div class="p-3.5 rounded-xl bg-white border border-slate-200 flex items-center justify-center gap-2">
                   <span>5/8 =</span>
-                  <input id="m6-6b-1" type="text" aria-label="Teller boven 24" class="w-14 px-2 py-1 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                  <span>/24 = 10/</span>
-                  <input id="m6-6b-2" type="text" aria-label="Noemer onder 10" class="w-14 px-2 py-1 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <input id="m6-6b-1" type="text" aria-label="Teller boven 24" class="w-16 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+                  <span>/24</span>
                 </div>
-                <div class="p-3.5 rounded-xl bg-white border border-slate-200 flex flex-wrap items-center justify-center gap-2">
+                <div class="p-3.5 rounded-xl bg-white border border-slate-200 flex items-center justify-center gap-2">
                   <span>2/</span>
-                  <input id="m6-6b-3" type="text" aria-label="Noemer onder 2" class="w-14 px-2 py-1 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                  <span>= 8/12 = 12/</span>
-                  <input id="m6-6b-4" type="text" aria-label="Noemer onder 12" class="w-14 px-2 py-1 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                </div>
-              </div>
-            </div>
-
-            <!-- 6c -->
-            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
-              <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
-                <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">6c</span>
-                <span>Maak de breuken <span class="font-mono-math">3/4</span>, <span class="font-mono-math">5/6</span> en <span class="font-mono-math">1/8</span> gelijknamig:</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                  <label for="m6-6c-noemer" class="text-sm font-medium text-slate-700">Kleinste gemeenschappelijke noemer:</label>
-                  <input id="m6-6c-noemer" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                </div>
-                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                  <label for="m6-6c-max" class="text-sm font-medium text-slate-700">Grootste van deze drie breuken:</label>
-                  <select id="m6-6c-max" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-mono-math font-bold text-sm">
-                    <option value="">?</option>
-                    <option value="3/4">3/4</option>
-                    <option value="5/6">5/6</option>
-                    <option value="1/8">1/8</option>
-                  </select>
+                  <input id="m6-6b-2" type="text" aria-label="Noemer onder 2" class="w-16 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+                  <span>= 8/12</span>
                 </div>
               </div>
             </div>
           </div>
         `,
         checkAnswers: () => {
-          return (
-            normalizeFrac(val('m6-6a-1')) === '4/7' &&
-            normalizeFrac(val('m6-6a-2')) === '3/10' &&
-            normalizeFrac(val('m6-6a-3')) === '4/9' &&
-            normalizeFrac(val('m6-6a-4')) === '3/4' &&
-            normalizeNum(val('m6-6b-1')) === '15' &&
-            normalizeNum(val('m6-6b-2')) === '16' &&
-            normalizeNum(val('m6-6b-3')) === '3' &&
-            normalizeNum(val('m6-6b-4')) === '18' &&
-            normalizeNum(val('m6-6c-noemer')) === '24' &&
-            val('m6-6c-max') === '5/6'
-          );
+          const ok1 = markField('m6-6a-1', normalizeFrac(val('m6-6a-1')) === '4/7');
+          const ok2 = markField('m6-6a-2', normalizeFrac(val('m6-6a-2')) === '3/10');
+          const ok3 = markField('m6-6a-3', normalizeFrac(val('m6-6a-3')) === '4/9');
+          const ok4 = markField('m6-6b-1', normalizeNum(val('m6-6b-1')) === '15');
+          const ok5 = markField('m6-6b-2', normalizeNum(val('m6-6b-2')) === '3');
+          return ok1 && ok2 && ok3 && ok4 && ok5;
         },
         fillTeacher: () => {
           setVal('m6-6a-1', '4/7');
           setVal('m6-6a-2', '3/10');
           setVal('m6-6a-3', '4/9');
-          setVal('m6-6a-4', '3/4');
           setVal('m6-6b-1', '15');
-          setVal('m6-6b-2', '16');
-          setVal('m6-6b-3', '3');
-          setVal('m6-6b-4', '18');
-          setVal('m6-6c-noemer', '24');
-          setVal('m6-6c-max', '5/6');
+          setVal('m6-6b-2', '3');
         }
       },
 
       // -----------------------------------------------------------------------
-      // MISSIE 7: M02.1 Punt, rechte, vlak, lijnstuk en halfrechte (uitgebreid met extra oefeningen uit M02 1)
-      // 7a: notaties: rechte door A en B -> AB ; lijnstuk met grenspunten A en B -> [AB] ;
-      //     halfrechte met grenspunt A door B -> [AB ; vlak -> kleine Griekse letter
-      // 7b: collineaire punten J, A, S op rechte g (in die volgorde) en punt M niet op g:
-      //     S ∈ g ; M ∉ g ; [JA] ⊂ g ; [JS] ⊂ [JA
-      // 7c: aantal rechten door 1 punt -> oneindig veel ; door 2 verschillende punten -> 1 ;
-      //     grenspunten lijnstuk -> 2 ; grenspunten halfrechte -> 1
-      // Codecijfer = 3: som van het aantal rechten door 2 verschillende punten (1) en het aantal grenspunten van een lijnstuk (2) uit 7c = 3!
+      // MISSIE 7: Meetkunde: punt, rechte, lijnstuk en halfrechte (M02.1)
+      // 7a: lijnstuk A en K -> [AK] ; halfrechte grenspunt B door D -> [BD ; rechte door E en F -> EF
+      // 7b: SVG-tekening rechte g met punten J, A, S en punt M buiten g: J ∈ g, M ∉ g, [AS] ⊂ g
+      // 7c: rechten door 1 punt -> oneindig veel / oneindig ; rechten door 2 verschillende punten -> 1
+      // Codecijfer M7 = 3: som van het aantal grenspunten van een lijnstuk (2) en het aantal rechten door 2 verschillende punten (1) = 3
       // -----------------------------------------------------------------------
       {
         id: 7,
         module: 'M02.1',
-        title: 'Punt, Rechte, Vlak, Lijnstuk & Halfrechte',
+        title: 'Punt, Rechte, Lijnstuk & Halfrechte',
         subtitle: 'Meetkundige notaties, symbolen ∈ / ∉ / ⊂ / ⊄ en eigenschappen',
         codeDigit: '3',
-        codeInstruction: 'Bereken de som van het aantal rechten door 2 verschillende punten en het aantal grenspunten van een lijnstuk uit 7c.',
-        hint: 'Een punt is een element van een rechte (∈ of ∉). Een lijnstuk of halfrechte is een deelverzameling van een rechte of halfrechte (⊂ of ⊄). Een rechte heeft geen grenspunten, een halfrechte 1, en een lijnstuk 2.',
+        codeInstruction: 'Bereken de som van het aantal grenspunten van een lijnstuk en het aantal rechten door 2 verschillende punten.',
+        hint: 'Een lijnstuk heeft twee rechte haken [AK], een halfrechte één rechte haak bij het grenspunt [BD, en een rechte geen haken EF. Een punt is een element van een rechte (∈), een lijnstuk is een deelverzameling van een rechte (⊂).',
         renderBody: () => {
-          const relOpts = `
+          const symOpts = `
             <option value="">?</option>
             <option value="∈">∈</option>
             <option value="∉">∉</option>
@@ -1352,74 +1216,66 @@
               <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
                 <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
                   <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">7a</span>
-                  <span>Kies telkens de juiste meetkundige notatie of benaming:</span>
+                  <span>Noteer de juiste meetkundige notatie:</span>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                    <span class="text-sm font-medium text-slate-700">Rechte door A en B:</span>
-                    <select id="m7-7a-1" class="w-40 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-mono-math font-bold text-sm">
-                      <option value="">?</option>
-                      <option value="AB">AB</option>
-                      <option value="[AB]">[AB]</option>
-                      <option value="[AB">[AB</option>
-                    </select>
+                    <label for="m7-7a-1" class="text-sm font-medium text-slate-700">Lijnstuk met grenspunten A en K:</label>
+                    <input id="m7-7a-1" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono-math text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                   </div>
                   <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                    <span class="text-sm font-medium text-slate-700">Lijnstuk met grenspunten A en B:</span>
-                    <select id="m7-7a-2" class="w-40 px-2.5 py-1.5 rounded-lg border border-slate-30 bg-slate-50 font-mono-math font-bold text-sm">
-                      <option value="">?</option>
-                      <option value="AB">AB</option>
-                      <option value="[AB]">[AB]</option>
-                      <option value="[AB">[AB</option>
-                    </select>
+                    <label for="m7-7a-2" class="text-sm font-medium text-slate-700">Halfrechte met grenspunt B door D:</label>
+                    <input id="m7-7a-2" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono-math text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                   </div>
                   <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                    <span class="text-sm font-medium text-slate-700">Halfrechte met grenspunt A door B:</span>
-                    <select id="m7-7a-3" class="w-40 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-mono-math font-bold text-sm">
-                      <option value="">?</option>
-                      <option value="AB">AB</option>
-                      <option value="[AB]">[AB]</option>
-                      <option value="[AB">[AB</option>
-                    </select>
-                  </div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                    <span class="text-sm font-medium text-slate-700">Een vlak benoem je met een:</span>
-                    <select id="m7-7a-4" class="w-44 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-xs sm:text-sm">
-                      <option value="">?</option>
-                      <option value="hoofdletter">hoofdletter</option>
-                      <option value="kleine letter">kleine letter</option>
-                      <option value="kleine Griekse letter">kleine Griekse letter</option>
-                    </select>
+                    <label for="m7-7a-3" class="text-sm font-medium text-slate-700">Rechte door de punten E en F:</label>
+                    <input id="m7-7a-3" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono-math text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                   </div>
                 </div>
               </div>
 
-              <!-- 7b -->
+              <!-- 7b met begeleidende SVG-tekening -->
               <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
-                <div class="flex flex-wrap items-start gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
-                  <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold mt-0.5">7b</span>
-                  <span>De punten <span class="font-mono-math">J, A</span> en <span class="font-mono-math">S</span> liggen in die volgorde op de rechte <span class="font-mono-math">g</span>. Het punt <span class="font-mono-math">M</span> ligt niet op <span class="font-mono-math">g</span>. Vul aan met <span class="font-mono-math">∈, ∉, ⊂</span> of <span class="font-mono-math">⊄</span>:</span>
+                <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
+                  <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">7b</span>
+                  <span>Bekijk de tekening en kies het juiste symbool (<span class="font-mono-math">∈, ∉, ⊂</span> of <span class="font-mono-math">⊄</span>):</span>
                 </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono-math text-sm font-bold">
+
+                <div class="mb-3 p-3 rounded-xl bg-white border border-slate-200 flex justify-center">
+                  <svg viewBox="0 0 420 125" class="w-full max-w-md h-auto" role="img" aria-label="Rechte g met punten J, A en S, en punt M buiten rechte g">
+                    <!-- Rechte g -->
+                    <line x1="25" y1="88" x2="395" y2="52" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"></line>
+                    <text x="382" y="42" fill="#0f172a" font-family="Inter, sans-serif" font-weight="800" font-size="14">g</text>
+                    <!-- Punt J -->
+                    <circle cx="95" cy="81" r="4.5" fill="#d97706"></circle>
+                    <text x="89" y="69" fill="#0f172a" font-family="Inter, sans-serif" font-weight="800" font-size="14">J</text>
+                    <!-- Punt A -->
+                    <circle cx="205" cy="70" r="4.5" fill="#d97706"></circle>
+                    <text x="199" y="58" fill="#0f172a" font-family="Inter, sans-serif" font-weight="800" font-size="14">A</text>
+                    <!-- Punt S -->
+                    <circle cx="315" cy="60" r="4.5" fill="#d97706"></circle>
+                    <text x="309" y="48" fill="#0f172a" font-family="Inter, sans-serif" font-weight="800" font-size="14">S</text>
+                    <!-- Punt M buiten g -->
+                    <circle cx="245" cy="24" r="4.5" fill="#0f172a"></circle>
+                    <text x="255" y="29" fill="#0f172a" font-family="Inter, sans-serif" font-weight="800" font-size="14">M</text>
+                  </svg>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono-math text-sm font-bold">
                   <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-center gap-2">
-                    <span>S</span>
-                    <select id="m7-7b-1" class="px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 font-extrabold">${relOpts}</select>
+                    <span>J</span>
+                    <select id="m7-7b-1" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 font-extrabold transition">${symOpts}</select>
                     <span>g</span>
                   </div>
                   <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-center gap-2">
                     <span>M</span>
-                    <select id="m7-7b-2" class="px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 font-extrabold">${relOpts}</select>
+                    <select id="m7-7b-2" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 font-extrabold transition">${symOpts}</select>
                     <span>g</span>
                   </div>
                   <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-center gap-2">
-                    <span>[JA]</span>
-                    <select id="m7-7b-3" class="px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 font-extrabold">${relOpts}</select>
+                    <span>[AS]</span>
+                    <select id="m7-7b-3" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 font-extrabold transition">${symOpts}</select>
                     <span>g</span>
-                  </div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-center gap-2">
-                    <span>[JS]</span>
-                    <select id="m7-7b-4" class="px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 font-extrabold">${relOpts}</select>
-                    <span>[JA</span>
                   </div>
                 </div>
               </div>
@@ -1428,36 +1284,16 @@
               <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
                 <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
                   <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">7c</span>
-                  <span>Vul de eigenschappen aan:</span>
+                  <span>Beantwoord de vragen over rechten:</span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                    <span class="text-sm font-medium text-slate-700">Aantal rechten door 1 punt:</span>
-                    <select id="m7-7c-1" class="w-36 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-sm">
-                      <option value="">?</option>
-                      <option value="0">0</option>
-                      <option value="1">1</option>
-                      <option value="2">2</option>
-                      <option value="oneindig veel">oneindig veel</option>
-                    </select>
+                    <label for="m7-7c-1" class="text-sm font-medium text-slate-700">Hoeveel rechten kan je tekenen door 1 punt?</label>
+                    <input id="m7-7c-1" type="text" class="w-36 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                   </div>
                   <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                    <span class="text-sm font-medium text-slate-700">Aantal rechten door 2 verschillende punten:</span>
-                    <select id="m7-7c-2" class="w-36 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-sm">
-                      <option value="">?</option>
-                      <option value="0">0</option>
-                      <option value="1">1</option>
-                      <option value="2">2</option>
-                      <option value="oneindig veel">oneindig veel</option>
-                    </select>
-                  </div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                    <label for="m7-7c-3" class="text-sm font-medium text-slate-700">Aantal grenspunten van een lijnstuk:</label>
-                    <input id="m7-7c-3" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                  </div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                    <label for="m7-7c-4" class="text-sm font-medium text-slate-700">Aantal grenspunten van een halfrechte:</label>
-                    <input id="m7-7c-4" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    <label for="m7-7c-2" class="text-sm font-medium text-slate-700">Hoeveel rechten kan je tekenen door 2 verschillende punten?</label>
+                    <input id="m7-7c-2" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                   </div>
                 </div>
               </div>
@@ -1465,181 +1301,131 @@
           `;
         },
         checkAnswers: () => {
-          return (
-            val('m7-7a-1') === 'AB' &&
-            val('m7-7a-2') === '[AB]' &&
-            val('m7-7a-3') === '[AB' &&
-            val('m7-7a-4') === 'kleine Griekse letter' &&
-            val('m7-7b-1') === '∈' &&
-            val('m7-7b-2') === '∉' &&
-            val('m7-7b-3') === '⊂' &&
-            val('m7-7b-4') === '⊂' &&
-            val('m7-7c-1') === 'oneindig veel' &&
-            val('m7-7c-2') === '1' &&
-            normalizeNum(val('m7-7c-3')) === '2' &&
-            normalizeNum(val('m7-7c-4')) === '1'
-          );
+          const n1 = val('m7-7a-1').trim().replace(/\s+/g, '').toUpperCase();
+          const n2 = val('m7-7a-2').trim().replace(/\s+/g, '').toUpperCase();
+          const n3 = val('m7-7a-3').trim().replace(/\s+/g, '').toUpperCase();
+          const ok1 = markField('m7-7a-1', n1 === '[AK]' || n1 === '[KA]');
+          const ok2 = markField('m7-7a-2', n2 === '[BD');
+          const ok3 = markField('m7-7a-3', n3 === 'EF' || n3 === 'FE');
+          const ok4 = markField('m7-7b-1', val('m7-7b-1') === '∈');
+          const ok5 = markField('m7-7b-2', val('m7-7b-2') === '∉');
+          const ok6 = markField('m7-7b-3', val('m7-7b-3') === '⊂');
+          const t1 = normalizeText(val('m7-7c-1'));
+          const ok7 = markField('m7-7c-1', t1 === 'oneindig' || t1 === 'oneindig veel');
+          const ok8 = markField('m7-7c-2', normalizeNum(val('m7-7c-2')) === '1');
+          return ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7 && ok8;
         },
         fillTeacher: () => {
-          setVal('m7-7a-1', 'AB');
-          setVal('m7-7a-2', '[AB]');
-          setVal('m7-7a-3', '[AB');
-          setVal('m7-7a-4', 'kleine Griekse letter');
+          setVal('m7-7a-1', '[AK]');
+          setVal('m7-7a-2', '[BD');
+          setVal('m7-7a-3', 'EF');
           setVal('m7-7b-1', '∈');
           setVal('m7-7b-2', '∉');
           setVal('m7-7b-3', '⊂');
-          setVal('m7-7b-4', '⊂');
           setVal('m7-7c-1', 'oneindig veel');
           setVal('m7-7c-2', '1');
-          setVal('m7-7c-3', '2');
-          setVal('m7-7c-4', '1');
         }
       },
 
       // -----------------------------------------------------------------------
-      // MISSIE 8: M02.2 Lijnstukken meten & lengte-eenheden (uitgebreid met extra oefeningen uit M02 2)
+      // MISSIE 8: Lijnstukken meten en lengte-eenheden (M02.2)
       // 8a: 325 cm = 3,25 m ; 15 km = 15000 m ; 8,6 dam = 86 m ; 0,07 hm = 7 m
-      // 8b: wandelen 1 uur -> 4 km ; deuropening -> 20 dm
-      // 8c: collineaire punten R, S, T met |RS| = 5 cm en |ST| = 4 cm -> kleinste |RT| = 1 cm, grootste |RT| = 9 cm
-      // Codecijfer = 2: verschil tussen de grootste mogelijke lengte van |RT| in 8c (9) en de uitkomst van 0,07 hm in meter uit 8a (7) = 2!
+      // 8b: collineaire punten R, S, T met |RS| = 5 cm en |ST| = 4 cm -> 1, 9 (of 9, 1)
+      // Codecijfer M8 = 7: quotiënt van 0,07 hm uitgedrukt in meter (7) en de kleinste mogelijke lengte van [RT] in cm (1) = 7
       // -----------------------------------------------------------------------
       {
         id: 8,
         module: 'M02.2',
         title: 'Lijnstukken Meten & Lengte-eenheden',
-        subtitle: 'Herleiden van lengtematen, schatten en collineaire lijnstukken',
-        codeDigit: '2',
-        codeInstruction: 'Bereken het verschil tussen de grootste mogelijke lengte van |RT| in 8c en de uitkomst van 0,07 hm in meter uit 8a.',
-        hint: 'Tabel van lengtematen: km – hm – dam – m – dm – cm – mm (elke stap is × 10 of : 10). Bij 8c kan punt T aan dezelfde kant van S liggen als R (5 - 4 = 1 cm) of aan de andere kant (5 + 4 = 9 cm).',
-        renderBody: () => {
-          const unitOpts = `
-            <option value="">?</option>
-            <option value="mm">mm</option>
-            <option value="cm">cm</option>
-            <option value="dm">dm</option>
-            <option value="m">m</option>
-            <option value="dam">dam</option>
-            <option value="hm">hm</option>
-            <option value="km">km</option>
-          `;
-          return `
-            <div class="space-y-4">
-              <!-- 8a -->
-              <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
-                <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
-                  <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">8a</span>
-                  <span>Herleid naar meter (<span class="font-mono-math">m</span>):</span>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono-math text-sm font-bold">
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                    <span>325 cm =</span>
-                    <div class="flex items-center gap-1.5">
-                      <input id="m8-8a-1" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                      <span>m</span>
-                    </div>
-                  </div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                    <span>15 km =</span>
-                    <div class="flex items-center gap-1.5">
-                      <input id="m8-8a-2" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                      <span>m</span>
-                    </div>
-                  </div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                    <span>8,6 dam =</span>
-                    <div class="flex items-center gap-1.5">
-                      <input id="m8-8a-3" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                      <span>m</span>
-                    </div>
-                  </div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                    <span>0,07 hm =</span>
-                    <div class="flex items-center gap-1.5">
-                      <input id="m8-8a-4" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                      <span>m</span>
-                    </div>
-                  </div>
-                </div>
+        subtitle: 'Lengte-eenheden herleiden en collineaire punten op een rechte',
+        codeDigit: '7',
+        codeInstruction: 'Bereken het quotiënt van 0,07 hm uitgedrukt in meter (uit 8a) en de kleinste mogelijke lengte van [RT] in cm (uit 8b).',
+        hint: 'Elke stap in de tabel (km - hm - dam - m - dm - cm - mm) is × 10 of : 10. Bij 8b kan punt T tussen R en S liggen (5 - 4 = 1 cm) of voorbij S (5 + 4 = 9 cm).',
+        renderBody: () => `
+          <div class="space-y-4">
+            <!-- 8a -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
+              <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
+                <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">8a</span>
+                <span>Herleid de lengte-eenheden naar meter:</span>
               </div>
-
-              <!-- 8b -->
-              <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
-                <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
-                  <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">8b</span>
-                  <span>Vul de juiste lengte-eenheid in:</span>
-                </div>
-                <div class="space-y-3">
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-sm font-medium text-slate-700">
-                    <span>Als ik een uur wandel, dan heb ik ongeveer <strong class="text-slate-900">4</strong> ... afgelegd:</span>
-                    <select id="m8-8b-1" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-mono-math font-bold">${unitOpts}</select>
-                  </div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-sm font-medium text-slate-700">
-                    <span>Een deuropening is ongeveer <strong class="text-slate-900">20</strong> ... hoog:</span>
-                    <select id="m8-8b-2" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-mono-math font-bold">${unitOpts}</select>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono-math text-sm font-bold">
+                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                  <span>325 cm =</span>
+                  <div class="flex items-center gap-1.5">
+                    <input id="m8-8a-1" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+                    <span>m</span>
                   </div>
                 </div>
-              </div>
-
-              <!-- 8c -->
-              <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
-                <div class="flex flex-wrap items-start gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
-                  <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold mt-0.5">8c</span>
-                  <span>De punten <span class="font-mono-math">R, S</span> en <span class="font-mono-math">T</span> zijn collineaire punten met <span class="font-mono-math">|RS| = 5 cm</span> en <span class="font-mono-math">|ST| = 4 cm</span>. Welke twee lengtes zijn mogelijk voor <span class="font-mono-math">|RT|</span>?</span>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                    <label for="m8-8c-min" class="text-sm font-medium text-slate-700">Kleinste mogelijke lengte (in cm):</label>
-                    <input id="m8-8c-min" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                  <span>15 km =</span>
+                  <div class="flex items-center gap-1.5">
+                    <input id="m8-8a-2" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+                    <span>m</span>
                   </div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                    <label for="m8-8c-max" class="text-sm font-medium text-slate-700">Grootste mogelijke lengte (in cm):</label>
-                    <input id="m8-8c-max" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                </div>
+                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                  <span>8,6 dam =</span>
+                  <div class="flex items-center gap-1.5">
+                    <input id="m8-8a-3" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+                    <span>m</span>
+                  </div>
+                </div>
+                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                  <span>0,07 hm =</span>
+                  <div class="flex items-center gap-1.5">
+                    <input id="m8-8a-4" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+                    <span>m</span>
                   </div>
                 </div>
               </div>
             </div>
-          `;
-        },
+
+            <!-- 8b -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
+              <div class="flex flex-wrap items-start gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
+                <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold mt-0.5">8b</span>
+                <span>De punten <span class="font-mono-math">R, S</span> en <span class="font-mono-math">T</span> zijn collineaire punten met <span class="font-mono-math">|RS| = 5 cm</span> en <span class="font-mono-math">|ST| = 4 cm</span>. Noteer de twee mogelijke lengtes (in cm) van <span class="font-mono-math">[RT]</span> gescheiden door een komma:</span>
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-slate-200 inline-flex items-center gap-2 font-mono-math text-sm font-bold">
+                <input id="m8-8b-len" type="text" aria-label="Twee mogelijke lengtes van RT" class="w-40 px-3 py-1.5 rounded-lg border border-slate-300 font-sans text-sm text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+                <span>cm</span>
+              </div>
+            </div>
+          </div>
+        `,
         checkAnswers: () => {
-          return (
-            normalizeNum(val('m8-8a-1')) === '3.25' &&
-            normalizeNum(val('m8-8a-2')) === '15000' &&
-            normalizeNum(val('m8-8a-3')) === '86' &&
-            normalizeNum(val('m8-8a-4')) === '7' &&
-            val('m8-8b-1') === 'km' &&
-            val('m8-8b-2') === 'dm' &&
-            normalizeNum(val('m8-8c-min')) === '1' &&
-            normalizeNum(val('m8-8c-max')) === '9'
-          );
+          const ok1 = markField('m8-8a-1', normalizeNum(val('m8-8a-1')) === '3.25');
+          const ok2 = markField('m8-8a-2', normalizeNum(val('m8-8a-2')) === '15000');
+          const ok3 = markField('m8-8a-3', normalizeNum(val('m8-8a-3')) === '86');
+          const ok4 = markField('m8-8a-4', normalizeNum(val('m8-8a-4')) === '7');
+          const ok5 = markField('m8-8b-len', checkIntSet(val('m8-8b-len'), [1, 9], true));
+          return ok1 && ok2 && ok3 && ok4 && ok5;
         },
         fillTeacher: () => {
           setVal('m8-8a-1', '3,25');
           setVal('m8-8a-2', '15000');
           setVal('m8-8a-3', '86');
           setVal('m8-8a-4', '7');
-          setVal('m8-8b-1', 'km');
-          setVal('m8-8b-2', 'dm');
-          setVal('m8-8c-min', '1');
-          setVal('m8-8c-max', '9');
+          setVal('m8-8b-len', '1, 9');
         }
       },
 
       // -----------------------------------------------------------------------
-      // MISSIE 9: M02.3+4 Hoeken (Vraag 9B geschrapt, vervangen door rekenen met hoeken uit M02 3+4)
-      // 9a: 22° -> scherpe hoek ; 90° -> rechte hoek ; 155° -> stompe hoek ;
-      //     180° -> gestrekte hoek ; 0° -> nulhoek ; 360° -> volle hoek
-      // 9b: Rechte hoek B (90°) verdeeld in B1 = 67° en B2 = 23° ;
-      //     Klok om 3 uur -> 90° ; Klok om 1 uur -> 30°
-      // Codecijfer = 3: quotiënt van de hoek op de klok om 3 uur (90) en de hoek op de klok om 1 uur (30) uit 9b = 3!
+      // MISSIE 9: Hoeken (M02.3+4)
+      // 9a: Ô = 155° (stompe hoek), PÛT = 22° (scherpe hoek), KÂM = 90° (rechte hoek), N̂ = 0° (nulhoek)
+      // 9b: Rechte hoek (90°) verdeeld in B1 en B2, B2 = 22° -> B1 = 68 ;
+      //     Kleinste hoek tussen wijzers klok om 3 uur -> 90
+      // Codecijfer M9 = 9: quotiënt van de hoek tussen de wijzers om 3 uur (90) en 10 = 9
       // -----------------------------------------------------------------------
       {
         id: 9,
         module: 'M02.3+4',
-        title: 'Hoeksoorten & Rekenen met Hoeken',
-        subtitle: 'Alle hoeksoorten herkennen en hoekgroottes berekenen zonder meten',
-        codeDigit: '3',
-        codeInstruction: 'Bereken het quotiënt van de hoek op de klok om 3 uur en de hoek op de klok om 1 uur uit 9b.',
-        hint: 'Op een klok van 12 uur komt elk uur overeen met 360° : 12 = 30°. Bij een rechte hoek van 90° geldt: B₁ + B₂ = 90°.',
+        title: 'Hoeken & Hoekberekeningen',
+        subtitle: 'Soorten hoeken benoemen en hoekgroottes berekenen zonder meten',
+        codeDigit: '9',
+        codeInstruction: 'Bereken het quotiënt van de hoek tussen de wijzers om 3 uur (uit 9b) en 10.',
+        hint: 'Een rechte hoek meet 90°: als B₂ = 22°, dan is B₁ = 90° - 22° = 68°. Om 3 uur staan de grote wijzer op 12 en de kleine wijzer op 3: dat vormt een rechte hoek van 90°.',
         renderBody: () => {
           const angleOpts = `
             <option value="">-- Kies soort hoek --</option>
@@ -1656,32 +1442,24 @@
               <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
                 <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
                   <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">9a</span>
-                  <span>Benoem het soort hoek bij elke hoekgrootte:</span>
+                  <span>Welk soort hoek is elke gegeven hoek?</span>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                    <span class="font-mono-math font-bold text-slate-900">22°</span>
-                    <select id="m9-9a-1" class="w-40 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-xs sm:text-sm">${angleOpts}</select>
+                    <span class="font-mono-math font-bold text-slate-900">Ô = 155°</span>
+                    <select id="m9-9a-1" class="w-44 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-xs sm:text-sm transition">${angleOpts}</select>
                   </div>
                   <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                    <span class="font-mono-math font-bold text-slate-900">90°</span>
-                    <select id="m9-9a-2" class="w-40 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-xs sm:text-sm">${angleOpts}</select>
+                    <span class="font-mono-math font-bold text-slate-900">PÛT = 22°</span>
+                    <select id="m9-9a-2" class="w-44 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-xs sm:text-sm transition">${angleOpts}</select>
                   </div>
                   <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                    <span class="font-mono-math font-bold text-slate-900">155°</span>
-                    <select id="m9-9a-3" class="w-40 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-xs sm:text-sm">${angleOpts}</select>
+                    <span class="font-mono-math font-bold text-slate-900">KÂM = 90°</span>
+                    <select id="m9-9a-3" class="w-44 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-xs sm:text-sm transition">${angleOpts}</select>
                   </div>
                   <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                    <span class="font-mono-math font-bold text-slate-900">180°</span>
-                    <select id="m9-9a-4" class="w-40 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-xs sm:text-sm">${angleOpts}</select>
-                  </div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                    <span class="font-mono-math font-bold text-slate-900">0°</span>
-                    <select id="m9-9a-5" class="w-40 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-xs sm:text-sm">${angleOpts}</select>
-                  </div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                    <span class="font-mono-math font-bold text-slate-900">360°</span>
-                    <select id="m9-9a-6" class="w-40 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-xs sm:text-sm">${angleOpts}</select>
+                    <span class="font-mono-math font-bold text-slate-900">N̂ = 0°</span>
+                    <select id="m9-9a-4" class="w-44 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-bold text-xs sm:text-sm transition">${angleOpts}</select>
                   </div>
                 </div>
               </div>
@@ -1690,27 +1468,20 @@
               <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
                 <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
                   <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">9b</span>
-                  <span>Bereken de gevraagde hoekgroottes (in graden) zonder te meten:</span>
+                  <span>Bereken de gevraagde hoekgrootte in graden (noteer enkel het getal):</span>
                 </div>
                 <div class="space-y-3">
                   <div class="p-3 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <span class="text-sm font-medium text-slate-700">Een rechte hoek <span class="font-mono-math font-bold">B</span> (90°) wordt verdeeld in twee hoeken <span class="font-mono-math font-bold">B₁</span> en <span class="font-mono-math font-bold">B₂</span>. Als <span class="font-mono-math font-bold">B₁ = 67°</span>, hoe groot is <span class="font-mono-math font-bold">B₂</span>?</span>
+                    <span class="text-sm font-medium text-slate-700">Een rechte hoek (90°) wordt verdeeld in twee hoeken <span class="font-mono-math font-bold">B₁</span> en <span class="font-mono-math font-bold">B₂</span>. Als <span class="font-mono-math font-bold">B₂ = 22°</span>, hoe groot is <span class="font-mono-math font-bold">B₁</span>?</span>
                     <div class="flex items-center gap-1.5 shrink-0">
-                      <input id="m9-9b-1" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                      <input id="m9-9b-1" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                       <span class="font-bold">°</span>
                     </div>
                   </div>
                   <div class="p-3 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <span class="text-sm font-medium text-slate-700">Op een analoge klok staat de kleine wijzer op 3 en de grote wijzer op 12. Kleinste hoek:</span>
+                    <span class="text-sm font-medium text-slate-700">Hoe groot is de kleinste hoek tussen de grote en kleine wijzer van een klok om 3 uur?</span>
                     <div class="flex items-center gap-1.5 shrink-0">
-                      <input id="m9-9b-2" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                      <span class="font-bold">°</span>
-                    </div>
-                  </div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <span class="text-sm font-medium text-slate-700">Hoe groot is de kleinste hoek tussen de wijzers als het 1 uur is (wijzers op 1 en 12)?</span>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      <input id="m9-9b-3" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                      <input id="m9-9b-2" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                       <span class="font-bold">°</span>
                     </div>
                   </div>
@@ -1720,187 +1491,133 @@
           `;
         },
         checkAnswers: () => {
-          return (
-            val('m9-9a-1') === 'scherpe hoek' &&
-            val('m9-9a-2') === 'rechte hoek' &&
-            val('m9-9a-3') === 'stompe hoek' &&
-            val('m9-9a-4') === 'gestrekte hoek' &&
-            val('m9-9a-5') === 'nulhoek' &&
-            val('m9-9a-6') === 'volle hoek' &&
-            normalizeNum(val('m9-9b-1')) === '23' &&
-            normalizeNum(val('m9-9b-2')) === '90' &&
-            normalizeNum(val('m9-9b-3')) === '30'
-          );
+          const ok1 = markField('m9-9a-1', val('m9-9a-1') === 'stompe hoek');
+          const ok2 = markField('m9-9a-2', val('m9-9a-2') === 'scherpe hoek');
+          const ok3 = markField('m9-9a-3', val('m9-9a-3') === 'rechte hoek');
+          const ok4 = markField('m9-9a-4', val('m9-9a-4') === 'nulhoek');
+          const ok5 = markField('m9-9b-1', normalizeNum(val('m9-9b-1')) === '68');
+          const ok6 = markField('m9-9b-2', normalizeNum(val('m9-9b-2')) === '90');
+          return ok1 && ok2 && ok3 && ok4 && ok5 && ok6;
         },
         fillTeacher: () => {
-          setVal('m9-9a-1', 'scherpe hoek');
-          setVal('m9-9a-2', 'rechte hoek');
-          setVal('m9-9a-3', 'stompe hoek');
-          setVal('m9-9a-4', 'gestrekte hoek');
-          setVal('m9-9a-5', 'nulhoek');
-          setVal('m9-9a-6', 'volle hoek');
-          setVal('m9-9b-1', '23');
+          setVal('m9-9a-1', 'stompe hoek');
+          setVal('m9-9a-2', 'scherpe hoek');
+          setVal('m9-9a-3', 'rechte hoek');
+          setVal('m9-9a-4', 'nulhoek');
+          setVal('m9-9b-1', '68');
           setVal('m9-9b-2', '90');
-          setVal('m9-9b-3', '30');
         }
       },
 
       // -----------------------------------------------------------------------
-      // MISSIE 10: M05.1+2 Gehele getallen, absolute waarde, tegengestelde & ordenen
-      // (Vraag 10B geschrapt, vervangen door extra oefeningen uit M05 1+2)
-      // 10a: tegengestelde van -3 (3) ; |-21| (21) ; -(+9) (-9) ; -(-5) (5) ; -|-18| (-18)
-      // 10b: -8 < 3 ; -6 > -18 ; 0 > -2 ; gehele getallen voor -4 < x <= 1 -> -3, -2, -1, 0, 1
-      // Codecijfer = 8: som van het tegengestelde van -3 (3) en -(-5) (5) uit 10a = 8!
+      // MISSIE 10: Gehele getallen, absolute waarde, tegengestelde en ordenen (M05.1+2)
+      // 10a: |-21| = 21 ; -(+9) = -9 ; -(-5) = 5 ; -|-18| = -18
+      // 10b (zonder placeholder!): -4 < x <= 1 -> -3, -2, -1, 0, 1
+      // Codecijfer M10 = 4: verschil tussen |-21| uit 10a (21) en 17 = 4
       // -----------------------------------------------------------------------
       {
         id: 10,
         module: 'M05.1+2',
-        title: 'Gehele Getallen, Tegengestelde & Absolute Waarde',
-        subtitle: 'Tekenregels bij haakjes, absolute waarde en ordenen in ℤ',
-        codeDigit: '8',
-        codeInstruction: 'Bereken de som van het tegengestelde van -3 en de uitkomst van -(-5) uit 10a.',
-        hint: 'De absolute waarde |-21| is altijd positief (21), maar bij -|-18| staat er nog een minteken vóór de absoluutstrepen (-18). Bij -4 < x ≤ 1 hoort -4 er niet bij, en 1 wel.',
-        renderBody: () => {
-          const cmpOpts = `
-            <option value="">?</option>
-            <option value="<">&lt;</option>
-            <option value=">">&gt;</option>
-            <option value="=">=</option>
-          `;
-          return `
-            <div class="space-y-4">
-              <!-- 10a -->
-              <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
-                <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
-                  <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">10a</span>
-                  <span>Vul telkens aan met het juiste getal (noteer zo eenvoudig mogelijk):</span>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                    <label for="m10-10a-1" class="text-sm font-medium text-slate-700">Tegengestelde van -3:</label>
-                    <input id="m10-10a-1" type="text" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                  </div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 font-mono-math text-sm font-bold">
-                    <label for="m10-10a-2">|-21| =</label>
-                    <input id="m10-10a-2" type="text" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                  </div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 font-mono-math text-sm font-bold">
-                    <label for="m10-10a-3">-(+9) =</label>
-                    <input id="m10-10a-3" type="text" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                  </div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 font-mono-math text-sm font-bold">
-                    <label for="m10-10a-4">-(-5) =</label>
-                    <input id="m10-10a-4" type="text" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                  </div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 font-mono-math text-sm font-bold">
-                    <label for="m10-10a-5">-|-18| =</label>
-                    <input id="m10-10a-5" type="text" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                  </div>
-                </div>
+        title: 'Gehele Getallen, Absolute Waarde & Ordenen',
+        subtitle: 'Tekenregels, absolute waarde en gehele getallen op een interval',
+        codeDigit: '4',
+        codeInstruction: 'Bereken het verschil tussen |-21| uit 10a en 17.',
+        hint: '|-21| is de absolute waarde van -21 en is dus +21. Bij -|-18| staat er nog een minteken buiten de absoluutstrepen (-18). Bij -4 < x ≤ 1 hoort -4 er niet bij, maar 1 wel.',
+        renderBody: () => `
+          <div class="space-y-4">
+            <!-- 10a -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
+              <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
+                <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">10a</span>
+                <span>Bereken en noteer je uitkomst zo eenvoudig mogelijk:</span>
               </div>
-
-              <!-- 10b -->
-              <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
-                <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
-                  <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">10b</span>
-                  <span>Orden de gehele getallen met &lt;, &gt; of = en noteer alle gehele getallen voor <span class="font-mono-math">-4 &lt; x ≤ 1</span>:</span>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono-math text-sm font-bold">
+                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                  <label for="m10-10a-1">|-21| =</label>
+                  <input id="m10-10a-1" type="text" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                 </div>
-                <div class="flex flex-wrap items-center gap-3">
-                  <div class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 font-mono-math text-sm font-bold">
-                    <span>-8</span>
-                    <select id="m10-10b-1" class="px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 font-extrabold">${cmpOpts}</select>
-                    <span>3</span>
-                  </div>
-                  <div class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 font-mono-math text-sm font-bold">
-                    <span>-6</span>
-                    <select id="m10-10b-2" class="px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 font-extrabold">${cmpOpts}</select>
-                    <span>-18</span>
-                  </div>
-                  <div class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 font-mono-math text-sm font-bold">
-                    <span>0</span>
-                    <select id="m10-10b-3" class="px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 font-extrabold">${cmpOpts}</select>
-                    <span>-2</span>
-                  </div>
-                  <div class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 font-mono-math text-sm font-bold">
-                    <span>x ∈ {</span>
-                    <input id="m10-10b-set" type="text" placeholder="-3, -2, ..." class="w-44 px-2.5 py-1 rounded-lg border border-slate-300 font-sans text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                    <span>}</span>
-                  </div>
+                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                  <label for="m10-10a-2">-(+9) =</label>
+                  <input id="m10-10a-2" type="text" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+                </div>
+                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                  <label for="m10-10a-3">-(-5) =</label>
+                  <input id="m10-10a-3" type="text" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+                </div>
+                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                  <label for="m10-10a-4">-|-18| =</label>
+                  <input id="m10-10a-4" type="text" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                 </div>
               </div>
             </div>
-          `;
-        },
+
+            <!-- 10b (zonder placeholder!) -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
+              <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
+                <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">10b</span>
+                <span>Noteer alle gehele getallen die op de plaats van <span class="font-mono-math">x</span> kunnen staan bij</span>
+                <span class="font-mono-math font-bold bg-white px-2.5 py-0.5 rounded border border-slate-200">-4 &lt; x ≤ 1</span>
+                <span>(gescheiden door een komma):</span>
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-slate-200 inline-flex items-center gap-2 font-mono-math text-sm font-bold">
+                <span>x ∈ {</span>
+                <input id="m10-10b-set" type="text" aria-label="Gehele getallen voor 10b" class="w-52 px-3 py-1.5 rounded-lg border border-slate-300 font-sans text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
+                <span>}</span>
+              </div>
+            </div>
+          </div>
+        `,
         checkAnswers: () => {
-          return (
-            normalizeNum(val('m10-10a-1')) === '3' &&
-            normalizeNum(val('m10-10a-2')) === '21' &&
-            normalizeNum(val('m10-10a-3')) === '-9' &&
-            normalizeNum(val('m10-10a-4')) === '5' &&
-            normalizeNum(val('m10-10a-5')) === '-18' &&
-            val('m10-10b-1') === '<' &&
-            val('m10-10b-2') === '>' &&
-            val('m10-10b-3') === '>' &&
-            checkIntSet(val('m10-10b-set'), [-3, -2, -1, 0, 1], true)
-          );
+          const ok1 = markField('m10-10a-1', normalizeNum(val('m10-10a-1')) === '21');
+          const ok2 = markField('m10-10a-2', normalizeNum(val('m10-10a-2')) === '-9');
+          const ok3 = markField('m10-10a-3', normalizeNum(val('m10-10a-3')) === '5');
+          const ok4 = markField('m10-10a-4', normalizeNum(val('m10-10a-4')) === '-18');
+          const ok5 = markField('m10-10b-set', checkIntSet(val('m10-10b-set'), [-3, -2, -1, 0, 1], true));
+          return ok1 && ok2 && ok3 && ok4 && ok5;
         },
         fillTeacher: () => {
-          setVal('m10-10a-1', '3');
-          setVal('m10-10a-2', '21');
-          setVal('m10-10a-3', '-9');
-          setVal('m10-10a-4', '5');
-          setVal('m10-10a-5', '-18');
-          setVal('m10-10b-1', '<');
-          setVal('m10-10b-2', '>');
-          setVal('m10-10b-3', '>');
+          setVal('m10-10a-1', '21');
+          setVal('m10-10a-2', '-9');
+          setVal('m10-10a-3', '5');
+          setVal('m10-10a-4', '-18');
           setVal('m10-10b-set', '-3, -2, -1, 0, 1');
         }
       },
 
       // -----------------------------------------------------------------------
-      // MISSIE 11: M05.3+4 Bewerkingen met gehele getallen
-      // (Vraag 11A geschrapt, vervangen door extra rekenoefeningen & vraagstuk uit M05 3 & M05 4)
-      // 11a: -15 + 23 = 8 ; -8 + (-14) = -22 ; 17 - (-17) = 34 ; -27 + (+19) = -8 ; 12 - (+21) = -9
-      // 11b: -6 · (-8) = 48 ; -5 · 12 = -60 ; -72 : (-9) = 8 ; 42 : (-3) = -14
-      //      Vraagstuk Loma (Montana): temperatuur van -48 °C naar +9 °C -> temperatuurverschil = 57 °C
-      // Codecijfer = 6: quotiënt van -6 · (-8) (48) en -72 : (-9) (8) uit 11b = 6!
+      // MISSIE 11: Bewerkingen in Z (M05.3+4)
+      // 11a: -15 + 23 = 8 ; -8 + (-14) = -22 ; 17 - (-17) = 34
+      // 11b: -6 · (-8) = 48 ; -72 : (-9) = 8 ; temperatuurverschil Loma (-48 °C naar 9 °C) = 57
+      // Codecijfer M11 = 2: quotiënt van -72 : (-9) uit 11b (8) en 4 = 2
       // -----------------------------------------------------------------------
       {
         id: 11,
         module: 'M05.3+4',
-        title: 'Bewerkingen met Gehele Getallen',
-        subtitle: 'Optellen, aftrekken, vermenigvuldigen en delen in ℤ',
-        codeDigit: '6',
-        codeInstruction: 'Bereken het quotiënt van de uitkomst van -6 · (-8) en de uitkomst van -72 : (-9) uit 11b.',
-        hint: 'Bij optellen/aftrekken: +(-) wordt - en -(-) wordt +. Bij vermenigvuldigen/delen geven twee gelijke tekens een positieve uitkomst (+) en twee verschillende tekens een negatieve uitkomst (-).',
+        title: 'Bewerkingen in ℤ',
+        subtitle: 'Optellen, aftrekken, vermenigvuldigen en delen met gehele getallen',
+        codeDigit: '2',
+        codeInstruction: 'Bereken het quotiënt van -72 : (-9) uit 11b en 4.',
+        hint: 'Bij 17 - (-17) wordt -(-) een +, dus 17 + 17 = 34. Het temperatuurverschil tussen -48 °C en 9 °C bereken je via 9 - (-48) = 9 + 48 = 57 °C.',
         renderBody: () => `
           <div class="space-y-4">
             <!-- 11a -->
             <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
               <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
                 <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">11a</span>
-                <span>Werk eerst de haakjes weg en bereken:</span>
+                <span>Werk de haakjes weg en bereken:</span>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 font-mono-math text-sm font-bold">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono-math text-sm font-bold">
                 <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
                   <span>-15 + 23 =</span>
-                  <input id="m11-11a-1" type="text" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <input id="m11-11a-1" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                 </div>
                 <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
                   <span>-8 + (-14) =</span>
-                  <input id="m11-11a-2" type="text" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <input id="m11-11a-2" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                 </div>
                 <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
                   <span>17 - (-17) =</span>
-                  <input id="m11-11a-3" type="text" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                </div>
-                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                  <span>-27 + (+19) =</span>
-                  <input id="m11-11a-4" type="text" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                </div>
-                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                  <span>12 - (+21) =</span>
-                  <input id="m11-11a-5" type="text" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <input id="m11-11a-3" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                 </div>
               </div>
             </div>
@@ -1909,31 +1626,23 @@
             <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
               <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
                 <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">11b</span>
-                <span>Bereken het product of quotiënt en los het vraagstuk op:</span>
+                <span>Bereken en los het vraagstuk op:</span>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono-math text-sm font-bold mb-3">
                 <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
                   <span>-6 · (-8) =</span>
-                  <input id="m11-11b-1" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                </div>
-                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                  <span>-5 · 12 =</span>
-                  <input id="m11-11b-2" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <input id="m11-11b-1" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                 </div>
                 <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
                   <span>-72 : (-9) =</span>
-                  <input id="m11-11b-3" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                </div>
-                <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                  <span>42 : (-3) =</span>
-                  <input id="m11-11b-4" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <input id="m11-11b-2" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                 </div>
               </div>
 
               <div class="p-3.5 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <span class="text-sm font-medium text-slate-700">In Loma (Montana) steeg de temperatuur op één dag van <strong>-48 °C</strong> naar <strong>+9 °C</strong>. Hoeveel °C bedraagt dit temperatuurverschil?</span>
+                <span class="text-sm font-medium text-slate-700">De temperatuur steeg in Loma van <strong>-48 °C</strong> naar <strong>9 °C</strong>. Hoeveel graden Celsius bedraagt dit temperatuurverschil?</span>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <input id="m11-11b-temp" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <input id="m11-11b-temp" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                   <span class="font-bold text-sm">°C</span>
                 </div>
               </div>
@@ -1941,71 +1650,61 @@
           </div>
         `,
         checkAnswers: () => {
-          return (
-            normalizeNum(val('m11-11a-1')) === '8' &&
-            normalizeNum(val('m11-11a-2')) === '-22' &&
-            normalizeNum(val('m11-11a-3')) === '34' &&
-            normalizeNum(val('m11-11a-4')) === '-8' &&
-            normalizeNum(val('m11-11a-5')) === '-9' &&
-            normalizeNum(val('m11-11b-1')) === '48' &&
-            normalizeNum(val('m11-11b-2')) === '-60' &&
-            normalizeNum(val('m11-11b-3')) === '8' &&
-            normalizeNum(val('m11-11b-4')) === '-14' &&
-            normalizeNum(val('m11-11b-temp')) === '57'
-          );
+          const ok1 = markField('m11-11a-1', normalizeNum(val('m11-11a-1')) === '8');
+          const ok2 = markField('m11-11a-2', normalizeNum(val('m11-11a-2')) === '-22');
+          const ok3 = markField('m11-11a-3', normalizeNum(val('m11-11a-3')) === '34');
+          const ok4 = markField('m11-11b-1', normalizeNum(val('m11-11b-1')) === '48');
+          const ok5 = markField('m11-11b-2', normalizeNum(val('m11-11b-2')) === '8');
+          const ok6 = markField('m11-11b-temp', normalizeNum(val('m11-11b-temp')) === '57');
+          return ok1 && ok2 && ok3 && ok4 && ok5 && ok6;
         },
         fillTeacher: () => {
           setVal('m11-11a-1', '8');
           setVal('m11-11a-2', '-22');
           setVal('m11-11a-3', '34');
-          setVal('m11-11a-4', '-8');
-          setVal('m11-11a-5', '-9');
           setVal('m11-11b-1', '48');
-          setVal('m11-11b-2', '-60');
-          setVal('m11-11b-3', '8');
-          setVal('m11-11b-4', '-14');
+          setVal('m11-11b-2', '8');
           setVal('m11-11b-temp', '57');
         }
       },
 
       // -----------------------------------------------------------------------
-      // MISSIE 12: M05.5 Eigenschappen van de hoofdbewerkingen in ℤ
-      // 12a: Herken de 8 eigenschappen in ℤ
-      // 12b: Enkel de opgave geven (geen oplossingswijze!), tweede oefening ENKEL met maal!
+      // MISSIE 12: Eigenschappen van de hoofdbewerkingen in Z (M05.5)
+      // 12a: Exacte formuleringen uit M05 5:
+      //      1) -12 · (3 · 8) · 16 = -12 · 3 · (8 · 16) -> "De vermenigvuldiging in ℤ is associatief."
+      //      2) -2 + 0 + 4 + (-10) = -2 + 4 + (-10) -> "0 is het neutraal element bij de optelling in ℤ."
+      //      3) 3 · (y + 2) = 3 · y + 3 · 2 -> "De vermenigvuldiging is distributief ten opzichte van de optelling in ℤ."
+      //      4) 5 + (-3 + 8) = 5 + [8 + (-3)] -> "De optelling in ℤ is commutatief."
+      // 12b: Enkel opgaven (tweede enkel met maal):
       //      1) 45 - (-12) + (-45) = 12
-      //      2) -25 · (-7) · (-4) = -700
-      //      3) (-2) · 6 = -12
-      // Codecijfer = 0: som van de eerste uitkomst (12) en de derde uitkomst (-12) in 12b = 0!
+      //      2) (-4) · (-5) · (-25) · (-6) = 3000
+      // Codecijfer M12 = 1: quotiënt van de eerste uitkomst uit 12b (12) en 12 = 1
       // -----------------------------------------------------------------------
       {
         id: 12,
         module: 'M05.5',
         title: 'Eigenschappen van de Hoofdbewerkingen in ℤ',
-        subtitle: 'Commutativiteit, associativiteit, neutrale elementen en distributiviteit',
-        codeDigit: '0',
-        codeInstruction: 'Bereken de som van de eerste uitkomst en de derde uitkomst in 12b.',
-        hint: 'Commutatief = plaats wisselen; associatief = haakjes verplaatsen; neutraal element = verandert het getal niet (0 bij +, 1 bij ·); distributief = factor buiten haakjes verdelen over elke term.',
+        subtitle: 'Eigenschappen herkennen en handig rekenen in ℤ',
+        codeDigit: '1',
+        codeInstruction: 'Bereken het quotiënt van de eerste uitkomst uit 12b en 12.',
+        hint: 'Als haakjes verplaatst worden bij een product, is de vermenigvuldiging associatief. Als twee termen van plaats wisselen, is de optelling commutatief. Bij (-4) · (-5) · (-25) · (-6) groepeer je (-4) · (-25) = 100 en (-5) · (-6) = 30.',
         renderBody: () => {
           const propOpts = `
             <option value="">-- Kies de juiste eigenschap --</option>
-            <option value="associativiteit van de vermenigvuldiging">associativiteit van de vermenigvuldiging</option>
-            <option value="0 is neutraal element voor de optelling">0 is neutraal element voor de optelling</option>
-            <option value="distributiviteit van · t.o.v. +">distributiviteit van · t.o.v. +</option>
-            <option value="commutativiteit van de optelling">commutativiteit van de optelling</option>
-            <option value="1 is neutraal element voor de vermenigvuldiging">1 is neutraal element voor de vermenigvuldiging</option>
-            <option value="commutativiteit van de vermenigvuldiging">commutativiteit van de vermenigvuldiging</option>
-            <option value="associativiteit van de optelling">associativiteit van de optelling</option>
-            <option value="distributiviteit van · t.o.v. -">distributiviteit van · t.o.v. -</option>
+            <option value="De optelling in ℤ is commutatief.">De optelling in ℤ is commutatief.</option>
+            <option value="De optelling in ℤ is associatief.">De optelling in ℤ is associatief.</option>
+            <option value="0 is het neutraal element bij de optelling in ℤ.">0 is het neutraal element bij de optelling in ℤ.</option>
+            <option value="1 is het neutraal element bij de vermenigvuldiging in ℤ.">1 is het neutraal element bij de vermenigvuldiging in ℤ.</option>
+            <option value="0 is het opslorpend element bij de vermenigvuldiging in ℤ.">0 is het opslorpend element bij de vermenigvuldiging in ℤ.</option>
+            <option value="De vermenigvuldiging in ℤ is commutatief.">De vermenigvuldiging in ℤ is commutatief.</option>
+            <option value="De vermenigvuldiging in ℤ is associatief.">De vermenigvuldiging in ℤ is associatief.</option>
+            <option value="De vermenigvuldiging is distributief ten opzichte van de optelling in ℤ.">De vermenigvuldiging is distributief ten opzichte van de optelling in ℤ.</option>
           `;
           const items12a = [
-            { id: 'm12-12a-1', expr: '-12 · (3 · 8) = (-12 · 3) · 8' },
-            { id: 'm12-12a-2', expr: '-2 + 0 + 4 = -2 + 4' },
+            { id: 'm12-12a-1', expr: '-12 · (3 · 8) · 16 = -12 · 3 · (8 · 16)' },
+            { id: 'm12-12a-2', expr: '-2 + 0 + 4 + (-10) = -2 + 4 + (-10)' },
             { id: 'm12-12a-3', expr: '3 · (y + 2) = 3 · y + 3 · 2' },
-            { id: 'm12-12a-4', expr: '5 + (-3) = -3 + 5' },
-            { id: 'm12-12a-5', expr: '-7 · 1 = -7' },
-            { id: 'm12-12a-6', expr: '-4 · 9 = 9 · (-4)' },
-            { id: 'm12-12a-7', expr: '(-5 + 2) + 8 = -5 + (2 + 8)' },
-            { id: 'm12-12a-8', expr: '6 · (10 - 3) = 6 · 10 - 6 · 3' }
+            { id: 'm12-12a-4', expr: '5 + (-3 + 8) = 5 + [8 + (-3)]' }
           ];
           return `
             <div class="space-y-4">
@@ -2013,13 +1712,13 @@
               <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
                 <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
                   <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">12a</span>
-                  <span>Welke eigenschap in ℤ herken je hier?</span>
+                  <span>Welke eigenschap herken je bij elke gelijkheid?</span>
                 </div>
                 <div class="space-y-2.5">
                   ${items12a.map(item => `
-                    <div class="p-3 rounded-xl bg-white border border-slate-200 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+                    <div class="p-3 rounded-xl bg-white border border-slate-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
                       <span class="font-mono-math text-sm font-bold text-slate-900">${item.expr}</span>
-                      <select id="${item.id}" class="w-full md:w-80 px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-slate-800">
+                      <select id="${item.id}" class="w-full lg:w-[27rem] px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 transition">
                         ${propOpts}
                       </select>
                     </div>
@@ -2027,24 +1726,20 @@
                 </div>
               </div>
 
-              <!-- 12b: Enkel de opgave, zonder oplossingswijze; tweede oefening enkel met maal -->
+              <!-- 12b (enkel de opgaven zonder oplossingsmethode, tweede oefening enkel met maal) -->
               <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
                 <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
                   <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">12b</span>
                   <span>Bereken:</span>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono-math text-sm font-bold">
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono-math text-sm font-bold">
+                  <div class="p-3.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
                     <span>45 - (-12) + (-45) =</span>
-                    <input id="m12-12b-1" type="text" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    <input id="m12-12b-1" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                   </div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                    <span>-25 · (-7) · (-4) =</span>
-                    <input id="m12-12b-2" type="text" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                  </div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                    <span>(-2) · 6 =</span>
-                    <input id="m12-12b-3" type="text" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <div class="p-3.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                    <span>(-4) · (-5) · (-25) · (-6) =</span>
+                    <input id="m12-12b-2" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                   </div>
                 </div>
               </div>
@@ -2052,49 +1747,42 @@
           `;
         },
         checkAnswers: () => {
-          return (
-            val('m12-12a-1') === 'associativiteit van de vermenigvuldiging' &&
-            val('m12-12a-2') === '0 is neutraal element voor de optelling' &&
-            val('m12-12a-3') === 'distributiviteit van · t.o.v. +' &&
-            val('m12-12a-4') === 'commutativiteit van de optelling' &&
-            val('m12-12a-5') === '1 is neutraal element voor de vermenigvuldiging' &&
-            val('m12-12a-6') === 'commutativiteit van de vermenigvuldiging' &&
-            val('m12-12a-7') === 'associativiteit van de optelling' &&
-            val('m12-12a-8') === 'distributiviteit van · t.o.v. -' &&
-            normalizeNum(val('m12-12b-1')) === '12' &&
-            normalizeNum(val('m12-12b-2')) === '-700' &&
-            normalizeNum(val('m12-12b-3')) === '-12'
-          );
+          const ok1 = markField('m12-12a-1', val('m12-12a-1') === 'De vermenigvuldiging in ℤ is associatief.');
+          const ok2 = markField('m12-12a-2', val('m12-12a-2') === '0 is het neutraal element bij de optelling in ℤ.');
+          const ok3 = markField('m12-12a-3', val('m12-12a-3') === 'De vermenigvuldiging is distributief ten opzichte van de optelling in ℤ.');
+          const ok4 = markField('m12-12a-4', val('m12-12a-4') === 'De optelling in ℤ is commutatief.');
+          const ok5 = markField('m12-12b-1', normalizeNum(val('m12-12b-1')) === '12');
+          const ok6 = markField('m12-12b-2', normalizeNum(val('m12-12b-2')) === '3000');
+          return ok1 && ok2 && ok3 && ok4 && ok5 && ok6;
         },
         fillTeacher: () => {
-          setVal('m12-12a-1', 'associativiteit van de vermenigvuldiging');
-          setVal('m12-12a-2', '0 is neutraal element voor de optelling');
-          setVal('m12-12a-3', 'distributiviteit van · t.o.v. +');
-          setVal('m12-12a-4', 'commutativiteit van de optelling');
-          setVal('m12-12a-5', '1 is neutraal element voor de vermenigvuldiging');
-          setVal('m12-12a-6', 'commutativiteit van de vermenigvuldiging');
-          setVal('m12-12a-7', 'associativiteit van de optelling');
-          setVal('m12-12a-8', 'distributiviteit van · t.o.v. -');
+          setVal('m12-12a-1', 'De vermenigvuldiging in ℤ is associatief.');
+          setVal('m12-12a-2', '0 is het neutraal element bij de optelling in ℤ.');
+          setVal('m12-12a-3', 'De vermenigvuldiging is distributief ten opzichte van de optelling in ℤ.');
+          setVal('m12-12a-4', 'De optelling in ℤ is commutatief.');
           setVal('m12-12b-1', '12');
-          setVal('m12-12b-2', '-700');
-          setVal('m12-12b-3', '-12');
+          setVal('m12-12b-2', '3000');
         }
       },
 
       // -----------------------------------------------------------------------
-      // MISSIE 13: M03.1 Coördinaten (Romeinse cijfers I, II, III, IV; NIET in volgorde I II III IV!)
-      // 13a: A(-5, -3) -> III ; K(-3, 2) -> II ; T(1, -4) -> IV ; G(3, 4) -> I
-      // 13b: O(0, 0) ; E(2, 0) ; H(0, -3)
-      // Codecijfer = 5: verschil tussen de x-coördinaat van E (2) en de y-coördinaat van H (-3) in 13b = 2 - (-3) = 5!
+      // MISSIE 13: Coördinaten in het assenstelsel (M03.1)
+      // 13a (met duidelijk SVG-assenstelsel, antwoorden niet in volgorde I II III IV):
+      //     Punt A(-5, -3) -> III
+      //     Punt K(-3, 2)  -> II
+      //     Punt T(1, -4)  -> IV
+      //     Punt G(3, 4)   -> I
+      // 13b: coördinaten oorsprong in de vorm (x, y) -> (0, 0) ; x-coördinaat van punt E(2, 0) -> 2
+      // Codecijfer M13 = 0: product van de y-coördinaat van punt E(2, 0) en 4 -> 0 · 4 = 0
       // -----------------------------------------------------------------------
       {
         id: 13,
         module: 'M03.1',
-        title: 'Coördinaten & Kwadranten in het Assenstelsel',
-        subtitle: 'Coördinaten bepalen en punten situeren in kwadranten I, II, III en IV',
-        codeDigit: '5',
-        codeInstruction: 'Bereken het verschil tussen de x-coördinaat van E en de y-coördinaat van H in 13b.',
-        hint: 'Een coördinaat schrijf je als (x, y): eerst horizontaal (x-as), dan verticaal (y-as). Kwadrant I (+, +), Kwadrant II (-, +), Kwadrant III (-, -), Kwadrant IV (+, -).',
+        title: 'Coördinaten in het Assenstelsel',
+        subtitle: 'Kwadranten I, II, III, IV en coördinaten bepalen',
+        codeDigit: '0',
+        codeInstruction: 'Bereken het product van de y-coördinaat van punt E(2, 0) en 4.',
+        hint: 'Kwadrant I ligt rechtsboven (+, +), Kwadrant II linksboven (-, +), Kwadrant III linksonder (-, -) en Kwadrant IV rechtsonder (+, -). Punt E(2, 0) ligt op de x-as, dus zijn y-coördinaat is 0.',
         renderBody: () => {
           const quadOpts = `
             <option value="">?</option>
@@ -2105,28 +1793,108 @@
           `;
           return `
             <div class="space-y-4">
-              <!-- 13a -->
+              <!-- 13a met duidelijk SVG-assenstelsel -->
               <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
                 <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
                   <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">13a</span>
-                  <span>In welk kwadrant liggen deze punten? Kies het juiste Romeinse cijfer (<span class="font-mono-math">I, II, III</span> of <span class="font-mono-math">IV</span>):</span>
+                  <span>Bekijk het assenstelsel. In welk kwadrant liggen deze punten? Gebruik Romeinse cijfers (<span class="font-mono-math">I, II, III</span> of <span class="font-mono-math">IV</span>):</span>
                 </div>
+
+                <!-- SVG Assenstelsel (-6..6 op x, -5..5 op y, stap = 24px, oorsprong = (180, 140)) -->
+                <div class="mb-4 p-3 rounded-xl bg-white border border-slate-200 flex justify-center">
+                  <svg viewBox="0 0 360 280" class="w-full max-w-sm h-auto" role="img" aria-label="Assenstelsel met de punten A(-5,-3), K(-3,2), T(1,-4), G(3,4) en E(2,0)">
+                    <!-- Rasterlijnen -->
+                    <g stroke="#e2e8f0" stroke-width="1">
+                      <line x1="36" y1="20" x2="36" y2="260"></line>
+                      <line x1="60" y1="20" x2="60" y2="260"></line>
+                      <line x1="84" y1="20" x2="84" y2="260"></line>
+                      <line x1="108" y1="20" x2="108" y2="260"></line>
+                      <line x1="132" y1="20" x2="132" y2="260"></line>
+                      <line x1="156" y1="20" x2="156" y2="260"></line>
+                      <line x1="204" y1="20" x2="204" y2="260"></line>
+                      <line x1="228" y1="20" x2="228" y2="260"></line>
+                      <line x1="252" y1="20" x2="252" y2="260"></line>
+                      <line x1="276" y1="20" x2="276" y2="260"></line>
+                      <line x1="300" y1="20" x2="300" y2="260"></line>
+                      <line x1="324" y1="20" x2="324" y2="260"></line>
+
+                      <line x1="24" y1="44" x2="336" y2="44"></line>
+                      <line x1="24" y1="68" x2="336" y2="68"></line>
+                      <line x1="24" y1="92" x2="336" y2="92"></line>
+                      <line x1="24" y1="116" x2="336" y2="116"></line>
+                      <line x1="24" y1="164" x2="336" y2="164"></line>
+                      <line x1="24" y1="188" x2="336" y2="188"></line>
+                      <line x1="24" y1="212" x2="336" y2="212"></line>
+                      <line x1="24" y1="236" x2="336" y2="236"></line>
+                    </g>
+
+                    <!-- Kwadrant-watermerken -->
+                    <text x="275" y="62" fill="#cbd5e1" font-family="Inter, sans-serif" font-weight="900" font-size="18">I</text>
+                    <text x="72" y="62" fill="#cbd5e1" font-family="Inter, sans-serif" font-weight="900" font-size="18">II</text>
+                    <text x="68" y="226" fill="#cbd5e1" font-family="Inter, sans-serif" font-weight="900" font-size="18">III</text>
+                    <text x="272" y="226" fill="#cbd5e1" font-family="Inter, sans-serif" font-weight="900" font-size="18">IV</text>
+
+                    <!-- X-as en Y-as -->
+                    <line x1="20" y1="140" x2="342" y2="140" stroke="#0f172a" stroke-width="2.2"></line>
+                    <polygon points="346,140 338,136 338,144" fill="#0f172a"></polygon>
+                    <text x="342" y="129" fill="#0f172a" font-family="Inter, sans-serif" font-weight="800" font-size="12">x</text>
+
+                    <line x1="180" y1="264" x2="180" y2="18" stroke="#0f172a" stroke-width="2.2"></line>
+                    <polygon points="180,14 176,22 184,22" fill="#0f172a"></polygon>
+                    <text x="188" y="24" fill="#0f172a" font-family="Inter, sans-serif" font-weight="800" font-size="12">y</text>
+
+                    <!-- Maatstreepjes en getallen -->
+                    <g fill="#475569" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">
+                      <text x="169" y="152">0</text>
+                      <text x="201" y="152">1</text>
+                      <text x="225" y="152">2</text>
+                      <text x="249" y="152">3</text>
+                      <text x="101" y="152">-3</text>
+                      <text x="53" y="152">-5</text>
+                      <text x="167" y="95">2</text>
+                      <text x="167" y="47">4</text>
+                      <text x="163" y="215">-3</text>
+                      <text x="163" y="239">-4</text>
+                    </g>
+
+                    <!-- Punt A(-5, -3) -> x = 180 - 120 = 60, y = 140 + 72 = 212 -->
+                    <circle cx="60" cy="212" r="4.5" fill="#d97706"></circle>
+                    <text x="35" y="206" fill="#0f172a" font-family="Inter, sans-serif" font-weight="800" font-size="12">A</text>
+
+                    <!-- Punt K(-3, 2) -> x = 180 - 72 = 108, y = 140 - 48 = 92 -->
+                    <circle cx="108" cy="92" r="4.5" fill="#d97706"></circle>
+                    <text x="94" y="85" fill="#0f172a" font-family="Inter, sans-serif" font-weight="800" font-size="12">K</text>
+
+                    <!-- Punt T(1, -4) -> x = 180 + 24 = 204, y = 140 + 96 = 236 -->
+                    <circle cx="204" cy="236" r="4.5" fill="#d97706"></circle>
+                    <text x="212" y="241" fill="#0f172a" font-family="Inter, sans-serif" font-weight="800" font-size="12">T</text>
+
+                    <!-- Punt G(3, 4) -> x = 180 + 72 = 252, y = 140 - 96 = 44 -->
+                    <circle cx="252" cy="44" r="4.5" fill="#d97706"></circle>
+                    <text x="260" y="42" fill="#0f172a" font-family="Inter, sans-serif" font-weight="800" font-size="12">G</text>
+
+                    <!-- Punt E(2, 0) -> x = 180 + 48 = 228, y = 140 -->
+                    <circle cx="228" cy="140" r="4.5" fill="#0f172a"></circle>
+                    <text x="225" y="130" fill="#0f172a" font-family="Inter, sans-serif" font-weight="800" font-size="12">E</text>
+                  </svg>
+                </div>
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 font-mono-math text-sm font-bold">
-                    <span>A(-5, -3)</span>
-                    <select id="m13-13a-1" class="w-20 px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 font-extrabold text-center">${quadOpts}</select>
+                    <span>Punt A(-5, -3)</span>
+                    <select id="m13-13a-1" class="w-20 px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 font-extrabold text-center transition">${quadOpts}</select>
                   </div>
                   <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 font-mono-math text-sm font-bold">
-                    <span>K(-3, 2)</span>
-                    <select id="m13-13a-2" class="w-20 px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 font-extrabold text-center">${quadOpts}</select>
+                    <span>Punt K(-3, 2)</span>
+                    <select id="m13-13a-2" class="w-20 px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 font-extrabold text-center transition">${quadOpts}</select>
                   </div>
                   <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 font-mono-math text-sm font-bold">
-                    <span>T(1, -4)</span>
-                    <select id="m13-13a-3" class="w-20 px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 font-extrabold text-center">${quadOpts}</select>
+                    <span>Punt T(1, -4)</span>
+                    <select id="m13-13a-3" class="w-20 px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 font-extrabold text-center transition">${quadOpts}</select>
                   </div>
                   <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 font-mono-math text-sm font-bold">
-                    <span>G(3, 4)</span>
-                    <select id="m13-13a-4" class="w-20 px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 font-extrabold text-center">${quadOpts}</select>
+                    <span>Punt G(3, 4)</span>
+                    <select id="m13-13a-4" class="w-20 px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 font-extrabold text-center transition">${quadOpts}</select>
                   </div>
                 </div>
               </div>
@@ -2135,38 +1903,16 @@
               <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90">
                 <div class="flex flex-wrap items-center gap-2 font-bold text-slate-800 mb-3 text-sm sm:text-base">
                   <span class="px-2.5 py-0.5 rounded-md bg-amber-400/25 text-amber-900 border border-amber-300 text-xs font-extrabold">13b</span>
-                  <span>Vul de ontbrekende coördinaten aan:</span>
+                  <span>Vul de gevraagde gegevens aan:</span>
                 </div>
-                <div class="space-y-3">
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <span class="text-sm font-medium text-slate-700">De oorsprong <span class="font-mono-math font-bold">O</span> heeft als coördinaat:</span>
-                    <div class="inline-flex items-center gap-1.5 font-mono-math font-bold text-sm">
-                      <span>co(O) = (</span>
-                      <input id="m13-13b-ox" type="text" aria-label="x-coördinaat van O" class="w-14 px-2 py-1 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                      <span>,</span>
-                      <input id="m13-13b-oy" type="text" aria-label="y-coördinaat van O" class="w-14 px-2 py-1 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                      <span>)</span>
-                    </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                    <label for="m13-13b-oorsprong" class="text-sm font-medium text-slate-700">Coördinaten van het snijpunt van de assen (de oorsprong) in de vorm <span class="font-mono-math font-bold">(x, y)</span>:</label>
+                    <input id="m13-13b-oorsprong" type="text" class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono-math text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                   </div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <span class="text-sm font-medium text-slate-700">Punt <span class="font-mono-math font-bold">E</span> ligt op de x-as op afstand 2 rechts van de oorsprong:</span>
-                    <div class="inline-flex items-center gap-1.5 font-mono-math font-bold text-sm">
-                      <span>co(E) = (</span>
-                      <input id="m13-13b-ex" type="text" aria-label="x-coördinaat van E" class="w-14 px-2 py-1 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                      <span>,</span>
-                      <input id="m13-13b-ey" type="text" aria-label="y-coördinaat van E" class="w-14 px-2 py-1 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                      <span>)</span>
-                    </div>
-                  </div>
-                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <span class="text-sm font-medium text-slate-700">Punt <span class="font-mono-math font-bold">H</span> ligt op de y-as op afstand 3 onder de oorsprong:</span>
-                    <div class="inline-flex items-center gap-1.5 font-mono-math font-bold text-sm">
-                      <span>co(H) = (</span>
-                      <input id="m13-13b-hx" type="text" aria-label="x-coördinaat van H" class="w-14 px-2 py-1 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                      <span>,</span>
-                      <input id="m13-13b-hy" type="text" aria-label="y-coördinaat van H" class="w-14 px-2 py-1 rounded-lg border border-slate-300 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                      <span>)</span>
-                    </div>
+                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                    <label for="m13-13b-ex" class="text-sm font-medium text-slate-700">De x-coördinaat van punt <span class="font-mono-math font-bold">E(2, 0)</span>:</label>
+                    <input id="m13-13b-ex" type="text" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono-math text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400 transition">
                   </div>
                 </div>
               </div>
@@ -2174,30 +1920,21 @@
           `;
         },
         checkAnswers: () => {
-          return (
-            val('m13-13a-1') === 'III' &&
-            val('m13-13a-2') === 'II' &&
-            val('m13-13a-3') === 'IV' &&
-            val('m13-13a-4') === 'I' &&
-            normalizeNum(val('m13-13b-ox')) === '0' &&
-            normalizeNum(val('m13-13b-oy')) === '0' &&
-            normalizeNum(val('m13-13b-ex')) === '2' &&
-            normalizeNum(val('m13-13b-ey')) === '0' &&
-            normalizeNum(val('m13-13b-hx')) === '0' &&
-            normalizeNum(val('m13-13b-hy')) === '-3'
-          );
+          const ok1 = markField('m13-13a-1', val('m13-13a-1') === 'III');
+          const ok2 = markField('m13-13a-2', val('m13-13a-2') === 'II');
+          const ok3 = markField('m13-13a-3', val('m13-13a-3') === 'IV');
+          const ok4 = markField('m13-13a-4', val('m13-13a-4') === 'I');
+          const ok5 = markField('m13-13b-oorsprong', normalizeCoord(val('m13-13b-oorsprong')) === '(0,0)');
+          const ok6 = markField('m13-13b-ex', normalizeNum(val('m13-13b-ex')) === '2');
+          return ok1 && ok2 && ok3 && ok4 && ok5 && ok6;
         },
         fillTeacher: () => {
           setVal('m13-13a-1', 'III');
           setVal('m13-13a-2', 'II');
           setVal('m13-13a-3', 'IV');
           setVal('m13-13a-4', 'I');
-          setVal('m13-13b-ox', '0');
-          setVal('m13-13b-oy', '0');
+          setVal('m13-13b-oorsprong', '(0, 0)');
           setVal('m13-13b-ex', '2');
-          setVal('m13-13b-ey', '0');
-          setVal('m13-13b-hx', '0');
-          setVal('m13-13b-hy', '-3');
         }
       }
     ];
@@ -2217,7 +1954,7 @@
 
     function loadSavedState() {
       try {
-        const raw = localStorage.getItem('dhaeyeros_escape_room_v2');
+        const raw = localStorage.getItem('dhaeyeros_escape_room_final');
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.solvedMissions)) {
@@ -2233,13 +1970,13 @@
           state.studentClass = parsed.studentClass;
         }
       } catch (e) {
-        // Negeer opslagfouten in sandbox-omgevingen
+        // Negeer opslagfouten in beperkte browseromgevingen
       }
     }
 
     function saveState() {
       try {
-        localStorage.setItem('dhaeyeros_escape_room_v2', JSON.stringify({
+        localStorage.setItem('dhaeyeros_escape_room_final', JSON.stringify({
           solvedMissions: Array.from(state.solvedMissions),
           answersVerifiedMissions: Array.from(state.answersVerifiedMissions),
           studentName: state.studentName,
@@ -2266,6 +2003,25 @@
     }
 
     // =========================================================================
+    // CONFETTI ANIMATIE BIJ VOLTOOIING
+    // =========================================================================
+    function triggerCelebrationConfetti() {
+      const colors = ['#fbbf24', '#f59e0b', '#10b981', '#38bdf8', '#f43f5e', '#a855f7'];
+      for (let i = 0; i < 65; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = `${2.2 + Math.random() * 2}s`;
+        piece.style.animationDelay = `${Math.random() * 0.6}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => {
+          piece.remove();
+        }, 5000);
+      }
+    }
+
+    // =========================================================================
     // NAVIGATIE & WEERGAVE
     // =========================================================================
     function renderTopBar() {
@@ -2276,10 +2032,12 @@
 
         let btnClass = 'px-2.5 h-9 rounded-xl text-xs font-extrabold flex flex-col items-center justify-center leading-tight border transition shrink-0 cursor-pointer ';
         let icon = isSolved ? '✓' : '🔒';
+        let iconColor = isSolved ? 'text-emerald-400' : 'text-amber-400';
 
         if (isCurrent) {
           btnClass += 'bg-amber-400 text-slate-950 border-amber-300 shadow-md shadow-amber-500/20';
           icon = isSolved ? '✓' : '?';
+          iconColor = 'text-slate-950';
         } else if (isSolved) {
           btnClass += 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30';
         } else {
@@ -2289,7 +2047,7 @@
         return `
           <button type="button" onclick="openMission(${m.id})" class="${btnClass}" title="Missie ${m.id}: ${m.title}">
             <span>M${m.id}</span>
-            <span class="text-[10px] ${isCurrent ? 'text-slate-900' : 'text-amber-400'}">${icon}</span>
+            <span class="text-[10px] ${iconColor}">${icon}</span>
           </button>
         `;
       }).join('');
@@ -2312,14 +2070,17 @@
       } else if (state.currentView === 'diploma') {
         subStatus.textContent = 'Einddiploma • Alle 13 missies gekraakt!';
       } else {
-        subStatus.textContent = 'Kraak de 13 kluissloten van Dhaeyeros';
+        subStatus.textContent = 'Kraak de 13-cijferige code van de kluis';
       }
 
       const toolbarAutofill = document.getElementById('btn-toolbar-autofill');
+      const cardTeacherFill = document.getElementById('btn-card-teacher-fill');
       if (state.teacherActive && state.currentView === 'mission') {
         toolbarAutofill.classList.remove('hidden');
+        if (cardTeacherFill) cardTeacherFill.classList.remove('hidden');
       } else {
         toolbarAutofill.classList.add('hidden');
+        if (cardTeacherFill) cardTeacherFill.classList.add('hidden');
       }
     }
 
@@ -2360,7 +2121,7 @@
               ${isSolved
                 ? `<span class="text-emerald-700">✓ Gekraakt (Codecijfer: ${m.codeDigit})</span>`
                 : '<span class="text-slate-600">🔒 Open missie</span>'}
-              <span class="text-amber-600 group-hover:translate-x-1 transition-transform">-&gt;</span>
+              <span class="text-amber-600 group-hover:translate-x-1 transition-transform">→</span>
             </div>
           </button>
         `;
@@ -2448,6 +2209,7 @@
         year: 'numeric'
       });
 
+      triggerCelebrationConfetti();
       renderTopBar();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -2516,14 +2278,14 @@
         state.answersVerifiedMissions.add(m.id);
         saveState();
         fb.className = 'text-sm font-bold rounded-xl px-4 py-2.5 bg-emerald-50 text-emerald-800 border border-emerald-200 animate-feedback';
-        fb.textContent = '✓ Uitstekend! Alle deelvragen zijn volledig juist. Het codecijfer-paneel is nu ontgrendeld.';
+        fb.textContent = '✓ Uitstekend! Alle deelvragen staan in het groen en zijn juist. Het codecijfer-paneel is nu ontgrendeld.';
       } else {
         if (!state.solvedMissions.has(m.id) && !state.teacherActive) {
           state.answersVerifiedMissions.delete(m.id);
           saveState();
         }
         fb.className = 'text-sm font-bold rounded-xl px-4 py-2.5 bg-rose-50 text-rose-800 border border-rose-200 animate-feedback';
-        fb.textContent = 'Nog niet alle antwoorden zijn juist. Kijk je deelvragen nog eens goed na.';
+        fb.textContent = 'Nog niet alles klopt: groene vakjes zijn juist, rode vakjes moet je nog verbeteren.';
       }
 
       syncCodeGateUI(m);
@@ -2559,16 +2321,17 @@
           codeFb.innerHTML = `
             <span>🎉 Codecijfer <strong>${m.codeDigit}</strong> juist! Je hebt ALLE 13 missies gekraakt!</span>
             <button type="button" onclick="showDiplomaView()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-sm transition cursor-pointer shrink-0">
-              🏆 Open jouw diploma -&gt;
+              🏆 Open jouw diploma →
             </button>
           `;
+          triggerCelebrationConfetti();
         } else {
           const nextId = m.id < MISSIONS.length ? m.id + 1 : getFirstUnsolvedMissionId();
           codeFb.className = 'mt-4 text-sm font-bold rounded-xl px-4 py-3 bg-emerald-50 text-emerald-900 border border-emerald-300 animate-feedback flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3';
           codeFb.innerHTML = `
             <span>✓ Slot gekraakt! Het geheime codecijfer van Missie ${m.id} is <strong>${m.codeDigit}</strong>.</span>
             <button type="button" onclick="openMission(${nextId})" class="px-4 py-2 rounded-xl bg-[#0f172a] hover:bg-slate-800 text-amber-300 font-extrabold text-xs shadow-sm transition cursor-pointer shrink-0">
-              Ga naar Missie ${nextId} -&gt;
+              Ga naar Missie ${nextId} →
             </button>
           `;
         }
@@ -2579,7 +2342,7 @@
     }
 
     // =========================================================================
-    // LEERKRACHTMODUS (PIN: 314) & RESET
+    // LEERKRACHTMODUS (PIN: 314) & RESET-DIALOOG
     // =========================================================================
     function toggleTeacherModal() {
       const modal = document.getElementById('teacher-modal');
@@ -2642,6 +2405,7 @@
       const m = getMissionById(state.currentMissionId);
       try {
         m.fillTeacher();
+        m.checkAnswers();
         setVal('code-digit-input', m.codeDigit);
         state.answersVerifiedMissions.add(m.id);
         saveState();
@@ -2649,16 +2413,25 @@
         const fb = document.getElementById('answers-feedback');
         fb.classList.remove('hidden');
         fb.className = 'text-sm font-bold rounded-xl px-4 py-2.5 bg-amber-50 text-amber-900 border border-amber-300 animate-feedback';
-        fb.textContent = `⚡ Leerkrachtmodus: alle antwoorden voor Missie ${m.id} zijn ingevuld (codecijfer: ${m.codeDigit}).`;
+        fb.textContent = `⚡ Leerkrachtmodus: alle juiste antwoorden en codecijfer (${m.codeDigit}) voor Missie ${m.id} zijn ingevuld.`;
       } catch (e) {
         // Negeer fouten bij automatisch invullen
       }
     }
 
-    function resetAllProgress() {
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmResetProgress() {
       state.solvedMissions.clear();
       state.answersVerifiedMissions.clear();
       saveState();
+      closeResetModal();
       showOverview();
     }
 
